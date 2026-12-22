@@ -2,15 +2,16 @@
   "use strict";
 
   // ==================== CONFIG & CONSTANTS ====================
-  const CANVAS_W = 960;
-  const CANVAS_H = 620;
+  let CANVAS_W = 960;
+  let CANVAS_H = 620;
 
-  // Perspective lane mapping (wide pin deck + generous slingshot drag room!)
-  const HORIZON_Y = 152;      // z = 1.08
-  const FOUL_Y = 508;         // z = 0.0
-  const LANE_NEAR_HALF_W = 378;
-  const LANE_FAR_HALF_W = 224;
-  const GUTTER_RATIO = 0.132; // gutter width relative to lane half-width on each side
+  // Dynamic perspective lane mapping — always fills 100% of container!
+  let HORIZON_Y = 152;        // z = 1.08
+  let FOUL_Y = 508;           // z = 0.0
+  let LANE_NEAR_HALF_W = 422;
+  let LANE_FAR_HALF_W = 264;
+  let VIEW_SCALE = 1.0;
+  const GUTTER_RATIO = 0.125; // gutter width relative to lane half-width on each side
   const DECK_Z = 1.08;
 
   const BALL_DEFS = [
@@ -400,16 +401,44 @@
   let aimPreview = { power: 0, vx: 0, vz: 0, spin: 0, valid: false };
   const keys = { left: false, right: false };
 
-  // Init background ceiling lights / sparkles
-  for (let i = 0; i < 30; i++) {
+  // Init background ceiling lights / sparkles (normalized coords so they always fill full width)
+  for (let i = 0; i < 36; i++) {
     stars.push({
-      x: Math.random() * CANVAS_W,
-      y: Math.random() * HORIZON_Y + 2,
+      nx: Math.random(),
+      ny: Math.random(),
       r: Math.random() * 1.8 + 0.8,
       p: Math.random() * Math.PI * 2,
       c: i % 3 === 0 ? "#2cf3ff" : i % 3 === 1 ? "#ff4fa3" : "#ffd447",
     });
   }
+
+  function resizeCanvas() {
+    const container = canvas.parentElement;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const w = Math.max(280, Math.round(rect.width));
+    const h = Math.max(260, Math.round(rect.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const targetW = Math.round(w * dpr);
+    const targetH = Math.round(h * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CANVAS_W = w;
+    CANVAS_H = h;
+    HORIZON_Y = Math.round(h * 0.25);
+    FOUL_Y = Math.round(h * 0.81);
+    LANE_NEAR_HALF_W = w * 0.445;
+    LANE_FAR_HALF_W = Math.min(w * 0.35, Math.max(w * 0.24, h * 0.48));
+    VIEW_SCALE = Math.min(1.22, Math.max(0.62, Math.min(w / 820, h / 500)));
+  }
+
+  if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+    new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+  }
+  window.addEventListener("resize", resizeCanvas);
 
   // ==================== BOWLING SCORING LOGIC ====================
   function createPlayer(name) {
@@ -752,7 +781,7 @@
     const syBase = HORIZON_Y + (FOUL_Y - HORIZON_Y) * perspective;
     const halfW = LANE_FAR_HALF_W + (LANE_NEAR_HALF_W - LANE_FAR_HALF_W) * perspective;
     const sx = CANVAS_W * 0.5 + x * halfW;
-    const scale = 0.54 + 0.46 * perspective;
+    const scale = (0.54 + 0.46 * perspective) * VIEW_SCALE;
     const sy = syBase - y * 150 * scale;
     return { x: sx, y: sy, scale, halfW, perspective };
   }
@@ -1776,7 +1805,7 @@
       ctx.globalAlpha = alpha;
       ctx.fillStyle = s.c;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.arc(s.nx * CANVAS_W, s.ny * HORIZON_Y + 2, s.r, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.globalAlpha = 1;
@@ -1784,10 +1813,11 @@
     // Pin deck dark recess
     const pFL = worldToScreen(-0.72, DECK_Z);
     const pFR = worldToScreen(0.72, DECK_Z);
+    const archH = Math.min(HORIZON_Y - 10, Math.max(66, Math.round(CANVAS_H * 0.19)));
     ctx.fillStyle = "#0b0715";
     ctx.beginPath();
-    ctx.moveTo(pFL.x - 10, HORIZON_Y - 118);
-    ctx.lineTo(pFR.x + 10, HORIZON_Y - 118);
+    ctx.moveTo(pFL.x - 10, HORIZON_Y - archH - 8);
+    ctx.lineTo(pFR.x + 10, HORIZON_Y - archH - 8);
     ctx.lineTo(pFR.x + 14, pFL.y + 4);
     ctx.lineTo(pFL.x - 14, pFL.y + 4);
     ctx.closePath();
@@ -1800,8 +1830,8 @@
     ctx.shadowBlur = 18;
     ctx.beginPath();
     ctx.moveTo(pFL.x - 6, pFL.y);
-    ctx.lineTo(pFL.x - 6, HORIZON_Y - 102);
-    ctx.lineTo(pFR.x + 6, HORIZON_Y - 102);
+    ctx.lineTo(pFL.x - 6, HORIZON_Y - archH);
+    ctx.lineTo(pFR.x + 6, HORIZON_Y - archH);
     ctx.lineTo(pFR.x + 6, pFR.y);
     ctx.stroke();
     ctx.shadowBlur = 0;
@@ -1809,15 +1839,16 @@
     // Decorative glowing sign inside deck (swaps cleanly to Boss nameplate when Boss is active!)
     const activeBoss = pins.find((p) => p.isBoss && !p.knocked && p.opacity > 0.05);
     ctx.save();
+    const signY = HORIZON_Y - archH + 22;
     if (activeBoss) {
-      const bw = 220;
-      const bh = 12;
+      const bw = Math.min(240, Math.max(150, (pFR.x - pFL.x) * 0.56));
+      const bh = 11;
       const bx = CANVAS_W * 0.5 - bw * 0.5;
-      const by = HORIZON_Y - 82;
-      ctx.font = "900 13px system-ui, sans-serif";
+      const by = signY + 4;
+      ctx.font = `900 ${Math.max(11, Math.round(13 * VIEW_SCALE))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffd447";
-      ctx.fillText(`👑 杏鲍菇魔王 · HP ${activeBoss.hp}/${activeBoss.maxHp}`, CANVAS_W * 0.5, by - 6);
+      ctx.fillText(`👑 杏鲍菇魔王 · HP ${activeBoss.hp}/${activeBoss.maxHp}`, CANVAS_W * 0.5, signY - 2);
       ctx.fillStyle = "rgba(15, 8, 28, 0.9)";
       roundRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, 7);
       ctx.fill();
@@ -1825,10 +1856,10 @@
       roundRect(ctx, bx, by, bw * Math.max(0, activeBoss.hp / activeBoss.maxHp), bh, 5);
       ctx.fill();
     } else {
-      ctx.font = "900 14px system-ui, sans-serif";
+      ctx.font = `900 ${Math.max(11, Math.round(14 * VIEW_SCALE))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
-      ctx.fillText("★ 哈基米保龄球馆 · CAT MEME ALLEY ★", CANVAS_W * 0.5, HORIZON_Y - 82);
+      ctx.fillText("★ 哈基米保龄球馆 · CAT MEME ALLEY ★", CANVAS_W * 0.5, signY + 2);
     }
     ctx.restore();
 
@@ -2583,6 +2614,7 @@
   if (isTouchDevice()) {
     laneHintEl.innerHTML = '<span>单指按住拖拉蓄力松手发射</span><span class="dot">•</span><span>下方滑块调站位</span>';
   }
+  resizeCanvas();
   startStage(0);
   requestAnimationFrame(tick);
 })();
