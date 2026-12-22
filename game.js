@@ -118,7 +118,7 @@
     { x: 0.345, z: 0.92, v: 2 },
   ];
 
-  // 6 Progressive Challenge Stages
+  // 12 Creative & Hilarious Cat Meme Stages!
   const STAGES = [
     {
       id: 1,
@@ -126,8 +126,10 @@
       shots: 2,
       wind: 0,
       startEnergy: 50,
-      tip: "热身关：2 球内全清，顺便攒满 Q 必杀能量！",
+      tip: "评论区 2406 人推荐：先练弧线，顺便攒满 Q 必杀！",
       bumpers: [],
+      boxes: [],
+      boosts: [],
       pins: PIN_SETUP.map((s) => ({ ...s, hp: 1 })),
     },
     {
@@ -136,21 +138,25 @@
       shots: 3,
       wind: 0,
       startEnergy: 60,
-      tip: "直球会被霓虹弹桩反弹！拉出弧线绕桩打击！",
+      tip: "直球撞桩反弹！拐个优雅的弧线绕后偷袭！",
       bumpers: [
         { x: -0.18, z: 0.56, r: 0.055 },
         { x: 0.18, z: 0.56, r: 0.055 },
       ],
+      boxes: [],
+      boosts: [],
       pins: PIN_SETUP.map((s) => ({ ...s, hp: 1 })),
     },
     {
       id: 3,
-      name: "鬼畜漂移阵",
+      name: "科目三漂移",
       shots: 3,
       wind: 0,
       startEnergy: 65,
-      tip: "前中排猫猫会左右横移，抓准时机或放旋风吸住！",
+      tip: "猫猫在跳科目三？抓准节奏砸过去！",
       bumpers: [],
+      boxes: [],
+      boosts: [],
       pins: [
         { x: 0, z: 0.72, v: 1, hp: 1, moveAmp: 0.22, moveSpeed: 1.9, phase: 0 },
         { x: -0.16, z: 0.80, v: 2, hp: 1, moveAmp: 0.12, moveSpeed: 1.45, phase: 1.2 },
@@ -170,8 +176,10 @@
       shots: 3,
       wind: 0,
       startEnergy: 75,
-      tip: "金色头盔猫有 2 点护甲！用墨镜橘球或必杀技破甲！",
+      tip: "刚偷吃完罐头头变铁了！用墨镜胖橘或必杀破盾！",
       bumpers: [{ x: 0, z: 0.50, r: 0.05 }],
+      boxes: [],
+      boosts: [],
       pins: [
         { x: 0, z: 0.74, v: 3, hp: 2 },
         { x: -0.15, z: 0.80, v: 0, hp: 2 },
@@ -187,15 +195,82 @@
     },
     {
       id: 5,
-      name: "飓风交叉道",
-      shots: 4,
-      wind: 0.38,
+      name: "午夜猫薄荷",
+      shots: 3,
+      wind: 0,
+      startEnergy: 70,
+      tip: "凌晨三点吸了猫薄荷！滚上绿带触发跑酷加速！",
+      bumpers: [{ x: -0.24, z: 0.58, r: 0.05 }],
+      boxes: [],
+      boosts: [{ x: 0.12, z: 0.44, w: 0.24, h: 0.14 }],
+      pins: [
+        { x: 0.05, z: 0.74, v: 2, hp: 2 },
+        { x: -0.14, z: 0.81, v: 0, hp: 2 },
+        { x: 0.18, z: 0.81, v: 1, hp: 2 },
+        { x: -0.32, z: 0.88, v: 3, hp: 1 },
+        { x: -0.08, z: 0.88, v: 2, hp: 1 },
+        { x: 0.12, z: 0.88, v: 0, hp: 1 },
+        { x: 0.34, z: 0.88, v: 2, hp: 1 },
+        { x: -0.20, z: 0.94, v: 1, hp: 2 },
+        { x: 0.22, z: 0.94, v: 3, hp: 2 },
+      ],
+    },
+    {
+      id: 6,
+      name: "快递纸箱阵",
+      shots: 3,
+      wind: 0,
       startEnergy: 75,
-      tip: "强烈右侧横风！逆风瞄左或用香蕉猫海浪无视风力！",
+      tip: "买一箱猫粮送十只哈基米！撞爆抖动纸箱涨能量！",
+      bumpers: [],
+      boxes: [
+        { x: -0.19, z: 0.54, r: 0.068 },
+        { x: 0.19, z: 0.54, r: 0.068 },
+      ],
+      boosts: [],
+      pins: [
+        { x: 0, z: 0.74, v: 1, hp: 2 },
+        { x: -0.22, z: 0.81, v: 2, hp: 1 },
+        { x: 0, z: 0.81, v: 0, hp: 1 },
+        { x: 0.22, z: 0.81, v: 2, hp: 1 },
+        { x: -0.34, z: 0.89, v: 3, hp: 2 },
+        { x: -0.12, z: 0.89, v: 0, hp: 1 },
+        { x: 0.12, z: 0.89, v: 0, hp: 1 },
+        { x: 0.34, z: 0.89, v: 3, hp: 2 },
+      ],
+    },
+    {
+      id: 7,
+      name: "绝望大分瓶",
+      shots: 4,
+      wind: 0,
+      startEnergy: 80,
+      tip: "地狱级左右大分瓶！试试香蕉猫弹射或必杀清场！",
+      bumpers: [{ x: 0, z: 0.58, r: 0.056 }],
+      boxes: [{ x: 0, z: 0.74, r: 0.065 }],
+      boosts: [{ x: -0.26, z: 0.42, w: 0.22, h: 0.13 }],
+      pins: [
+        { x: -0.36, z: 0.78, v: 2, hp: 2 },
+        { x: -0.26, z: 0.88, v: 1, hp: 1 },
+        { x: -0.38, z: 0.94, v: 3, hp: 1 },
+        { x: 0.36, z: 0.78, v: 2, hp: 2 },
+        { x: 0.26, z: 0.88, v: 1, hp: 1 },
+        { x: 0.38, z: 0.94, v: 3, hp: 1 },
+      ],
+    },
+    {
+      id: 8,
+      name: "空调外机风",
+      shots: 4,
+      wind: 0.40,
+      startEnergy: 80,
+      tip: "16 级横风狂吹！逆风瞄左或放香蕉海浪无视风力！",
       bumpers: [
         { x: -0.20, z: 0.44, r: 0.052 },
         { x: 0.16, z: 0.60, r: 0.052 },
       ],
+      boxes: [],
+      boosts: [],
       pins: [
         { x: 0, z: 0.74, v: 2, hp: 2 },
         { x: -0.16, z: 0.80, v: 3, hp: 2 },
@@ -210,24 +285,92 @@
       ],
     },
     {
-      id: 6,
-      name: "杏鲍菇魔王",
+      id: 9,
+      name: "黄瓜惊吓阵",
       shots: 4,
+      wind: 0,
+      startEnergy: 85,
+      tip: "猫猫看见黄瓜会集体吓飞跳起！撞黄瓜有奇效！",
+      bumpers: [
+        { x: -0.22, z: 0.56, r: 0.054, kind: "cucumber" },
+        { x: 0.22, z: 0.56, r: 0.054, kind: "cucumber" },
+      ],
+      boxes: [{ x: 0, z: 0.44, r: 0.062 }],
+      boosts: [],
+      pins: [
+        { x: 0, z: 0.74, v: 2, hp: 2 },
+        { x: -0.18, z: 0.81, v: 2, hp: 1, moveAmp: 0.1, moveSpeed: 1.7, phase: 0 },
+        { x: 0.18, z: 0.81, v: 2, hp: 1, moveAmp: 0.1, moveSpeed: 1.7, phase: Math.PI },
+        { x: -0.32, z: 0.89, v: 1, hp: 2 },
+        { x: 0, z: 0.89, v: 3, hp: 2 },
+        { x: 0.32, z: 0.89, v: 1, hp: 2 },
+        { x: -0.16, z: 0.94, v: 0, hp: 1 },
+        { x: 0.16, z: 0.94, v: 0, hp: 1 },
+      ],
+    },
+    {
+      id: 10,
+      name: "旋转吧OIIA",
+      shots: 4,
+      wind: -0.24,
+      startEnergy: 90,
+      tip: "整个球道都在 O-I-I-A，谁先晕算谁输！",
+      bumpers: [
+        { x: -0.24, z: 0.50, r: 0.05, moveAmp: 0.12, moveSpeed: 1.8, phase: 0 },
+        { x: 0.24, z: 0.50, r: 0.05, moveAmp: 0.12, moveSpeed: 1.8, phase: Math.PI },
+      ],
+      boxes: [],
+      boosts: [{ x: 0, z: 0.36, w: 0.26, h: 0.12 }],
+      pins: [
+        { x: 0, z: 0.73, v: 1, hp: 2, moveAmp: 0.18, moveSpeed: 2.1, phase: 0 },
+        { x: -0.18, z: 0.81, v: 0, hp: 2, moveAmp: 0.14, moveSpeed: 1.7, phase: 1.5 },
+        { x: 0.18, z: 0.81, v: 0, hp: 2, moveAmp: 0.14, moveSpeed: 1.7, phase: 1.5 },
+        { x: -0.32, z: 0.90, v: 3, hp: 1, moveAmp: 0.08, moveSpeed: 1.5, phase: 3.0 },
+        { x: 0, z: 0.90, v: 2, hp: 2, moveAmp: 0.08, moveSpeed: 1.5, phase: 3.0 },
+        { x: 0.32, z: 0.90, v: 3, hp: 1, moveAmp: 0.08, moveSpeed: 1.5, phase: 3.0 },
+      ],
+    },
+    {
+      id: 11,
+      name: "橘座压球道",
+      shots: 4,
+      wind: 0.28,
+      startEnergy: 95,
+      tip: "十只橘猫九只胖，还有一只 3 HP 小队长压塌球道！",
+      bumpers: [{ x: 0.2, z: 0.52, r: 0.052, kind: "cucumber" }],
+      boxes: [{ x: -0.22, z: 0.50, r: 0.068 }],
+      boosts: [{ x: 0, z: 0.38, w: 0.26, h: 0.13 }],
+      pins: [
+        { x: 0, z: 0.76, v: 0, hp: 3 },
+        { x: -0.22, z: 0.80, v: 0, hp: 2 },
+        { x: 0.22, z: 0.80, v: 0, hp: 2 },
+        { x: -0.34, z: 0.89, v: 3, hp: 2 },
+        { x: -0.11, z: 0.91, v: 1, hp: 2 },
+        { x: 0.11, z: 0.91, v: 1, hp: 2 },
+        { x: 0.34, z: 0.89, v: 3, hp: 2 },
+      ],
+    },
+    {
+      id: 12,
+      name: "杏鲍菇魔王",
+      shots: 5,
       wind: -0.32,
       startEnergy: 100,
-      tip: "BOSS 战！巨型魔王猫 4 HP，开局满能量轰炸它！",
+      tip: "终极 BOSS 战！5 HP 魔王猫，满能量开局给我轰！",
       bumpers: [
-        { x: -0.26, z: 0.56, r: 0.052, moveAmp: 0.11, moveSpeed: 1.4, phase: 0 },
-        { x: 0.26, z: 0.56, r: 0.052, moveAmp: 0.11, moveSpeed: 1.4, phase: Math.PI },
+        { x: -0.26, z: 0.56, r: 0.052, moveAmp: 0.11, moveSpeed: 1.5, phase: 0 },
+        { x: 0.26, z: 0.56, r: 0.052, moveAmp: 0.11, moveSpeed: 1.5, phase: Math.PI },
       ],
+      boxes: [{ x: 0, z: 0.44, r: 0.062 }],
+      boosts: [{ x: 0.0, z: 0.28, w: 0.24, h: 0.11 }],
       pins: [
-        { x: 0, z: 0.82, v: 0, hp: 4, isBoss: true },
-        { x: -0.24, z: 0.78, v: 2, hp: 2 },
-        { x: 0.24, z: 0.78, v: 2, hp: 2 },
-        { x: -0.36, z: 0.89, v: 3, hp: 1 },
+        { x: 0, z: 0.82, v: 0, hp: 5, isBoss: true },
+        { x: -0.25, z: 0.78, v: 2, hp: 2 },
+        { x: 0.25, z: 0.78, v: 2, hp: 2 },
+        { x: -0.36, z: 0.89, v: 3, hp: 2 },
         { x: -0.19, z: 0.92, v: 1, hp: 2 },
         { x: 0.19, z: 0.92, v: 1, hp: 2 },
-        { x: 0.36, z: 0.89, v: 3, hp: 1 },
+        { x: 0.36, z: 0.89, v: 3, hp: 2 },
       ],
     },
   ];
@@ -300,6 +443,7 @@
   const btnModeStage = document.getElementById("btn-mode-stage");
   const btnMode1p = document.getElementById("btn-mode-1p");
   const btnMode2p = document.getElementById("btn-mode-2p");
+  const btnVoice = document.getElementById("btn-voice");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
   const btnPlayAgain = document.getElementById("btn-play-again");
@@ -345,6 +489,10 @@
   }
   let currentWind = 0;
   let bumpers = [];
+  let boxes = [];
+  let boosts = [];
+  let pawPrints = [];
+  let speedLineTimer = 0;
   let extraBalls = [];
   let shockwaves = [];
   let waveEffect = null;
@@ -625,10 +773,31 @@
       x: b.x,
       z: b.z,
       r: b.r || 0.052,
+      kind: b.kind || "cone",
       moveAmp: b.moveAmp || 0,
       moveSpeed: b.moveSpeed || 0,
       movePhase: b.phase || 0,
       bounceAnim: 0,
+    }));
+  }
+
+  function createBoxes(defs = []) {
+    return defs.map((b) => ({
+      x: b.x,
+      z: b.z,
+      r: b.r || 0.066,
+      open: false,
+      shakePhase: Math.random() * Math.PI * 2,
+    }));
+  }
+
+  function createBoosts(defs = []) {
+    return defs.map((b) => ({
+      x: b.x,
+      z: b.z,
+      w: b.w || 0.24,
+      h: b.h || 0.13,
+      triggered: false,
     }));
   }
 
@@ -669,6 +838,8 @@
     const def = BALL_DEFS[selectedBallIdx];
     if (ultArmed) {
       audio.playUltimateActivate();
+      audio.playPurr();
+      audio.speak(def.ultShort, { pitch: 1.32, rate: 1.24, force: true });
       shakeMag = Math.max(shakeMag, 6);
       setCrtState("strike", `必杀技已装填：${def.ultName}`, `${def.ultDesc} 立刻投球释放！`, def.img, "ULTIMATE ARMED!");
     } else {
@@ -692,6 +863,9 @@
         startStage(idx);
       });
       stagePillsEl.appendChild(btn);
+      if (idx === currentStageIdx && btn.scrollIntoView) {
+        setTimeout(() => btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }), 0);
+      }
     });
     stageShotsPillEl.textContent = `剩余 ${stageShotsLeft} 球`;
     if (Math.abs(currentWind) > 0.01) {
@@ -712,6 +886,12 @@
     const pt = worldToScreen(pin.x, pin.z, pin.y + (pin.isBoss ? 0.28 : 0.16));
     if (pin.hp > 0) {
       audio.playArmorClink();
+      if (pin.isBoss) {
+        audio.playMeowVariant("angry");
+        audio.speak("哈——！", { pitch: 0.9, rate: 1.1 });
+      } else {
+        audio.speak("铁头功挡住啦", { pitch: 1.28, rate: 1.22 });
+      }
       addUltEnergy(12);
       shakeMag = Math.max(shakeMag, pin.isBoss ? 9 : 6);
       pin.bubble = pin.isBoss ? `HP ${pin.hp}/${pin.maxHp}` : "挡住了!";
@@ -966,6 +1146,10 @@
     stageShotsUsed = 0;
     currentWind = st.wind || 0;
     bumpers = createBumpers(st.bumpers || []);
+    boxes = createBoxes(st.boxes || []);
+    boosts = createBoosts(st.boosts || []);
+    pawPrints = [];
+    speedLineTimer = 0;
     pins = createPins(st.pins);
     extraBalls = [];
     shockwaves = [];
@@ -1002,6 +1186,10 @@
 
     currentWind = 0;
     bumpers = [];
+    boxes = [];
+    boosts = [];
+    pawPrints = [];
+    speedLineTimer = 0;
     extraBalls = [];
     shockwaves = [];
     waveEffect = null;
@@ -1079,8 +1267,14 @@
     audio.playRelease(spdRatio);
     audio.startRoll(def.id);
     if (activeUlt) {
+      speedLineTimer = 0.65;
       setCrtState("strike", `必杀技释放：${def.ultName}`, def.ultDesc, def.img, "ULTIMATE!");
     } else {
+      const voiceLine =
+        def.id === "oiia" ? "哦咿咿啊" :
+        def.id === "chonky" ? "墨镜一戴谁都不爱" :
+        def.id === "banana" ? "呜呜呜滚过来啦" : "我家也有，开撞";
+      audio.speak(voiceLine, { pitch: def.id === "chonky" ? 0.95 : 1.28, rate: 1.2 });
       setCrtState("idle", def.id === "oiia" ? "O-I-I-A 发射！" : "冲鸭哈基米！！", def.quote, def.img, "ROLLING...");
     }
   }
@@ -1105,6 +1299,8 @@
           localStorage.setItem("cat_meme_bowling_stars_v1", JSON.stringify(stageStars));
         } catch {}
         audio.playStageClear();
+        audio.playPurr();
+        audio.speak(currentStageIdx === STAGES.length - 1 ? "通关啦！我是哈基米之王！" : "我家也有！通关啦！", { pitch: 1.26, rate: 1.18, force: true });
         laneFlashColor = "#7bff6b";
         laneFlashTimer = 0.7;
         shakeMag = 14;
@@ -1118,6 +1314,8 @@
 
       if (stageShotsLeft <= 0) {
         audio.playGutter();
+        audio.playMeowVariant("angry");
+        audio.speak("菜就多练，再来一次", { pitch: 1.05, rate: 1.12, force: true });
         setCrtState("gutter", `挑战失败 · 还剩 ${standingLeft} 只`, "试试拉弧线避开档板，或攒满 Q 必杀技一发清屏！", "assets/pin_sideeye.png", `STAGE ${st.id} FAILED`);
         setTimeout(() => showStageResult(false, 0), 1150);
         return;
@@ -1173,6 +1371,7 @@
       const label = p.streak >= 4 ? "FOUR-BAGGER!" : p.streak === 3 ? "TURKEY! 三连全中" : p.streak === 2 ? "DOUBLE! 双全中" : "STRIKE!";
       const line = STRIKE_LINES[Math.floor(Math.random() * STRIKE_LINES.length)];
       audio.playStrike(p.streak >= 3);
+      audio.speak("全倒！我家也有！", { pitch: 1.32, rate: 1.2, force: true });
       laneFlashColor = "#ffd447";
       laneFlashTimer = 0.65;
       shakeMag = 16;
@@ -1201,6 +1400,7 @@
       addUltEnergy(12);
       const line = GUTTER_LINES[Math.floor(Math.random() * GUTTER_LINES.length)];
       audio.playGutter();
+      audio.speak("洗沟啦", { pitch: 0.92, rate: 1.0, force: true });
       setCrtState("gutter", "GUTTER! 洗沟啦", line, "assets/pin_sideeye.png", `FRAME ${turn.frameNum} · OOPS`);
       showDrama("gutter", "GUTTER!", line, "assets/pin_sideeye.png");
       delayMs = 1650;
@@ -1234,7 +1434,7 @@
 
     if (cleared) {
       modalBadgeEl.textContent = `STAGE CLEAR · 第 ${st.id} 关通关`;
-      modalTitleEl.textContent = hasNext ? `第 ${st.id} 关通关！${"★".repeat(stars)}` : "👑 全部 6 关制霸！";
+      modalTitleEl.textContent = hasNext ? `第 ${st.id} 关通关！${"★".repeat(stars)}` : `👑 全部 ${STAGES.length} 关制霸！`;
       modalSummaryEl.textContent = hasNext
         ? `用时 ${stageShotsUsed} 球清场！下一关：${STAGES[currentStageIdx + 1].name}`
         : "你已击败巨型杏鲍菇魔王，成为哈基米保龄球传说！";
@@ -1356,6 +1556,11 @@
     elapsed += dt;
     if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 36);
     if (laneFlashTimer > 0) laneFlashTimer = Math.max(0, laneFlashTimer - dt);
+    if (speedLineTimer > 0) speedLineTimer = Math.max(0, speedLineTimer - dt);
+    for (let i = pawPrints.length - 1; i >= 0; i--) {
+      pawPrints[i].life -= dt;
+      if (pawPrints[i].life <= 0) pawPrints.splice(i, 1);
+    }
 
     // Keyboard position adjust while aiming
     if (phase === "aim") {
@@ -1391,6 +1596,9 @@
     }
     for (const pin of pins) {
       if (pin.hitFlash > 0) pin.hitFlash = Math.max(0, pin.hitFlash - dt);
+      if (pin.hopY > 0) {
+        pin.hopY = Math.max(0, pin.hopY - dt * 0.9);
+      }
       if (!pin.knocked && pin.opacity > 0.05 && pin.moveAmp > 0) {
         pin.x = pin.homeX + Math.sin(elapsed * pin.moveSpeed + pin.movePhase) * pin.moveAmp;
       }
@@ -1433,11 +1641,61 @@
               }
             }
             bmp.bounceAnim = 1.0;
-            audio.playBumperBoing();
+            if (bmp.kind === "cucumber") {
+              audio.playMeowVariant("scared");
+              audio.speak("黄瓜！吓死本喵了！", { pitch: 1.4, rate: 1.25 });
+              // Scare nearby standing cats into a hilarious vertical hop!
+              pins.forEach((p) => {
+                if (!p.knocked) {
+                  p.hopY = 0.28 + Math.random() * 0.14;
+                  p.bubble = "黄瓜?!";
+                  p.bubbleTimer = 1.0;
+                }
+              });
+              spawnFloatText(worldToScreen(bmp.x, bmp.z, 0.18).x, worldToScreen(bmp.x, bmp.z, 0.18).y - 24, "吓飞啦!", "#7bff6b");
+            } else {
+              audio.playBumperBoing();
+            }
             addUltEnergy(6);
             shakeMag = Math.max(shakeMag, 5);
             const pt = worldToScreen(bmp.x, bmp.z, 0.12);
-            spawnBurst(pt.x, pt.y, 7, ["#ff4fa3", "#2cf3ff", "#ffd447"], ["BOING!"]);
+            spawnBurst(pt.x, pt.y, 7, bmp.kind === "cucumber" ? ["#7bff6b", "#fff", "#ffd447"] : ["#ff4fa3", "#2cf3ff", "#ffd447"], [bmp.kind === "cucumber" ? "🥒" : "BOING!"]);
+          }
+        }
+
+        // Cardboard box traps (smash to pop open for energy & confetti!)
+        for (const box of boxes) {
+          if (box.open) continue;
+          const dx = bo.x - box.x;
+          const dz = bo.z - box.z;
+          if (Math.hypot(dx, dz) < radius + box.r) {
+            box.open = true;
+            audio.playBoxPop();
+            audio.speak("拆箱大吉", { pitch: 1.26, rate: 1.22 });
+            addUltEnergy(12);
+            shakeMag = Math.max(shakeMag, 8);
+            const pt = worldToScreen(box.x, box.z, 0.12);
+            spawnBurst(pt.x, pt.y, 18, ["#f5b971", "#ffd447", "#ff4fa3", "#fff"], ["📦", "🐱", "✨"]);
+            spawnFloatText(pt.x, pt.y - 26, "拆箱! +12%", "#ffd447");
+          }
+        }
+
+        // Catnip boost pads (zoomies!)
+        for (const pad of boosts) {
+          if (pad.triggered) continue;
+          if (Math.abs(bo.x - pad.x) < pad.w * 0.55 && Math.abs(bo.z - pad.z) < pad.h * 0.65) {
+            pad.triggered = true;
+            bo.vz = Math.min(1.85, bo.vz * 1.48);
+            bo.vx *= 1.18;
+            speedLineTimer = 0.72;
+            laneFlashColor = "#7bff6b";
+            laneFlashTimer = 0.4;
+            audio.playCatnipZoom();
+            audio.speak("凌晨三点跑酷时间", { pitch: 1.35, rate: 1.25 });
+            addUltEnergy(10);
+            const pt = worldToScreen(pad.x, pad.z, 0.08);
+            spawnBurst(pt.x, pt.y, 16, ["#7bff6b", "#2cf3ff", "#ffd447"], ["🌿", "⚡"]);
+            spawnFloatText(pt.x, pt.y - 26, "跑酷加速!", "#7bff6b");
           }
         }
 
@@ -1611,10 +1869,19 @@
         }
         if (ball.inGutter) ball.x = ball.gutterSide * 0.575;
 
-        // Trail
+        // Trail + cute glowing cat paw prints stamped along the lane
         if (ball.z < DECK_Z + 0.08) {
           ball.trail.push({ x: ball.x, z: ball.z, a: 1 });
           if (ball.trail.length > 18) ball.trail.shift();
+          if (!ball.inGutter && Math.random() < dt * 16 && pawPrints.length < 30) {
+            pawPrints.push({
+              x: ball.x + (Math.random() - 0.5) * 0.04,
+              z: ball.z,
+              life: 1.15,
+              maxLife: 1.15,
+              rot: (Math.random() - 0.5) * 0.5,
+            });
+          }
         }
         ball.trail.forEach((tr) => (tr.a -= dt * 2.2));
         ball.trail = ball.trail.filter((tr) => tr.a > 0);
@@ -2083,21 +2350,118 @@
     ctx.fill();
     // Glowing neon cone bumper
     const g = ctx.createRadialGradient(sp.x - rx * 0.2, sp.y - h * 0.6, 2, sp.x, sp.y - h * 0.3, rx);
-    g.addColorStop(0, "#fff");
-    g.addColorStop(0.35, bmp.bounceAnim > 0.1 ? "#ffd447" : "#ff4fa3");
-    g.addColorStop(1, "#3b0a4f");
+    if (bmp.kind === "cucumber") {
+      g.addColorStop(0, "#d8ffbd");
+      g.addColorStop(0.4, bmp.bounceAnim > 0.1 ? "#ffd447" : "#44c759");
+      g.addColorStop(1, "#135224");
+    } else {
+      g.addColorStop(0, "#fff");
+      g.addColorStop(0.35, bmp.bounceAnim > 0.1 ? "#ffd447" : "#ff4fa3");
+      g.addColorStop(1, "#3b0a4f");
+    }
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(sp.x, sp.y - h * 0.38, rx * 0.68, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#2cf3ff";
+    ctx.strokeStyle = bmp.kind === "cucumber" ? "#7bff6b" : "#2cf3ff";
     ctx.lineWidth = 3 * sp.scale;
     ctx.stroke();
     ctx.fillStyle = "#fff";
-    ctx.font = `900 ${Math.round(14 * sp.scale)}px system-ui`;
+    ctx.font = `900 ${Math.round(16 * sp.scale)}px system-ui`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("⛔", sp.x, sp.y - h * 0.38);
+    ctx.fillText(bmp.kind === "cucumber" ? "🥒" : "⛔", sp.x, sp.y - h * 0.38);
+    ctx.restore();
+  }
+
+  function drawBoostPads() {
+    boosts.forEach((pad) => {
+      const pTL = worldToScreen(pad.x - pad.w * 0.5, pad.z + pad.h * 0.5);
+      const pTR = worldToScreen(pad.x + pad.w * 0.5, pad.z + pad.h * 0.5);
+      const pBR = worldToScreen(pad.x + pad.w * 0.5, pad.z - pad.h * 0.5);
+      const pBL = worldToScreen(pad.x - pad.w * 0.5, pad.z - pad.h * 0.5);
+      ctx.save();
+      ctx.fillStyle = pad.triggered ? "rgba(123, 255, 107, 0.58)" : "rgba(44, 243, 140, 0.34)";
+      ctx.strokeStyle = "#7bff6b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(pTL.x, pTL.y);
+      ctx.lineTo(pTR.x, pTR.y);
+      ctx.lineTo(pBR.x, pBR.y);
+      ctx.lineTo(pBL.x, pBL.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Animated chevrons pointing forward
+      const mid = worldToScreen(pad.x, pad.z + Math.sin(elapsed * 10) * 0.015);
+      ctx.fillStyle = "#fff";
+      ctx.font = `900 ${Math.max(12, Math.round(16 * mid.scale))}px system-ui`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🌿 ▲▲", mid.x, mid.y);
+      ctx.restore();
+    });
+  }
+
+  function drawBox(box) {
+    if (box.open) return;
+    const sp = worldToScreen(box.x, box.z, 0);
+    const sz = 54 * sp.scale;
+    const wobble = Math.sin(elapsed * 11 + box.shakePhase) * 2.2;
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 4, 20, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(sp.x, sp.y + 4, sz * 0.58, sz * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(sp.x + wobble, sp.y - sz * 0.44);
+    ctx.fillStyle = "#d99b52";
+    ctx.strokeStyle = "#6e4214";
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, -sz * 0.48, -sz * 0.44, sz * 0.96, sz * 0.88, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f2c98a";
+    ctx.fillRect(-sz * 0.14, -sz * 0.44, sz * 0.28, sz * 0.88);
+    ctx.font = `${Math.round(24 * sp.scale)}px serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("📦", 0, 2);
+    ctx.restore();
+  }
+
+  function drawPawPrints() {
+    pawPrints.forEach((pf) => {
+      const sp = worldToScreen(pf.x, pf.z, 0);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (pf.life / pf.maxLife) * 0.65);
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(pf.rot);
+      ctx.font = `${Math.max(10, Math.round(16 * sp.scale))}px serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🐾", 0, 0);
+      ctx.restore();
+    });
+  }
+
+  function drawSpeedLines() {
+    if (speedLineTimer <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.65, speedLineTimer * 0.9);
+    ctx.strokeStyle = laneFlashColor === "#7bff6b" ? "#7bff6b" : "#ffd447";
+    ctx.lineWidth = 2.5;
+    const cx = CANVAS_W * 0.5;
+    const cy = CANVAS_H * 0.42;
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2 + elapsed * 4;
+      const r1 = Math.min(CANVAS_W, CANVAS_H) * 0.36;
+      const r2 = Math.max(CANVAS_W, CANVAS_H) * 0.72;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+      ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -2166,7 +2530,7 @@
 
   function drawPin(pin) {
     if (pin.opacity <= 0.02) return;
-    const sp = worldToScreen(pin.x, pin.z, pin.y);
+    const sp = worldToScreen(pin.x, pin.z, pin.y + (pin.hopY || 0));
     const ground = worldToScreen(pin.x, pin.z, 0);
     const bossMul = pin.isBoss ? 1.72 : 1.0;
     const h = 132 * sp.scale * bossMul;
@@ -2386,24 +2750,29 @@
     }
 
     drawBackgroundAndLane();
+    drawBoostPads();
+    drawPawPrints();
     drawWindStreaks();
     drawShockwaves();
     drawAimPreview();
 
-    // Depth-sort pins + bumpers + ball by z (farthest drawn first)
+    // Depth-sort pins + bumpers + cardboard boxes + ball by z (farthest drawn first)
     const renderList = pins.map((p) => ({ type: "pin", z: p.z, p }));
     bumpers.forEach((b) => renderList.push({ type: "bumper", z: b.z, b }));
+    boxes.forEach((bx) => renderList.push({ type: "box", z: bx.z, bx }));
     renderList.push({ type: "ball", z: ball.z });
     renderList.sort((a, b) => b.z - a.z);
 
     renderList.forEach((item) => {
       if (item.type === "pin") drawPin(item.p);
       else if (item.type === "bumper") drawBumper(item.b);
+      else if (item.type === "box") drawBox(item.bx);
       else drawBall();
     });
 
     drawExtraBalls();
     drawWaveEffect();
+    drawSpeedLines();
     drawParticlesAndTexts();
 
     // Always draw Boss HP HUD on top layer so the giant Boss cat never covers it
@@ -2612,12 +2981,23 @@
     if (ev.key === "ArrowRight" || ev.key.toLowerCase() === "d") keys.right = false;
   });
 
+  function toggleVoice() {
+    audio.setVoiceEnabled(!audio.voiceEnabled);
+    if (btnVoice) {
+      btnVoice.classList.toggle("off", !audio.voiceEnabled);
+      btnVoice.title = audio.voiceEnabled ? "猫猫语音：开" : "猫猫语音：关";
+    }
+    if (audio.voiceEnabled) audio.speak("喵呜", { pitch: 1.35, rate: 1.2, force: true });
+  }
+
   function toggleMute() {
     audio.setMuted(!audio.muted);
     btnMute.textContent = audio.muted ? "🔇" : "🔊";
+    btnMute.classList.toggle("off", audio.muted);
   }
 
   ultBtnEl.addEventListener("click", toggleArmUltimate);
+  if (btnVoice) btnVoice.addEventListener("click", toggleVoice);
   btnMute.addEventListener("click", toggleMute);
   btnRestart.addEventListener("click", () => startNewGame(mode));
   btnModalSecondary.addEventListener("click", () => startStage(currentStageIdx));

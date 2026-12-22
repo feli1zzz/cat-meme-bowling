@@ -141,6 +141,10 @@ html, body {
   transform: translateY(-1px);
 }
 
+.icon-btn.off {
+  opacity: 0.48;
+}
+
 /* Scoreboard */
 .scoreboard-wrap {
   width: 100%;
@@ -929,7 +933,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   width: 100%;
   min-width: 0;
   padding: 2px 4px;
@@ -939,12 +943,28 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 212, 71, 0.35) transparent;
   min-width: 0;
   max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.stage-pills::-webkit-scrollbar {
+  height: 4px;
+}
+
+.stage-pills::-webkit-scrollbar-thumb {
+  background: rgba(255, 212, 71, 0.35);
+  border-radius: 999px;
 }
 
 .stage-pill {
+  flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-muted);

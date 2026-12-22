@@ -3,11 +3,13 @@ class MemeAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.voiceEnabled = true;
     this.rollOsc = null;
     this.rollGain = null;
     this.rollFilter = null;
     this.oiiaTimer = 0;
     this.oiiaStep = 0;
+    this.lastSpeakTime = 0;
   }
 
   ensure() {
@@ -24,7 +26,112 @@ class MemeAudio {
 
   setMuted(m) {
     this.muted = m;
-    if (m) this.stopRoll();
+    if (m) {
+      this.stopRoll();
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+  }
+
+  setVoiceEnabled(enabled) {
+    this.voiceEnabled = enabled;
+    if (!enabled && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+  }
+
+  speak(text, { pitch = 1.24, rate = 1.18, force = false } = {}) {
+    if (this.muted || !this.voiceEnabled || !text || !window.speechSynthesis) return;
+    const now = Date.now();
+    if (!force && now - this.lastSpeakTime < 680) return;
+    this.lastSpeakTime = now;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.pitch = pitch;
+      u.rate = rate;
+      u.volume = 0.88;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const zh = voices.find((v) => /zh|cmn|chinese/i.test(v.lang));
+      if (zh) u.voice = zh;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  playMeowVariant(mood = "normal") {
+    if (this.muted) return;
+    if (mood === "happy") {
+      this.playMeow(690, 960, 0.16, 0.085);
+      setTimeout(() => this.playMeow(820, 1080, 0.14, 0.075), 115);
+    } else if (mood === "scared") {
+      this.playMeow(980, 1340, 0.12, 0.08);
+      setTimeout(() => this.playTone(1260, 0.11, "sine", 0.06, 680), 80);
+    } else if (mood === "angry") {
+      // Spicy cat hiss + low growl
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.18);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * 0.55;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "bandpass";
+      hp.frequency.value = 3200;
+      hp.Q.value = 1.6;
+      const g = ctx.createGain();
+      g.gain.value = 0.14;
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      this.playMeow(320, 210, 0.22, 0.075);
+    } else {
+      this.playMeow(620 + Math.random() * 140, 420, 0.18, 0.08);
+    }
+  }
+
+  playPurr() {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = 54;
+    lfo.frequency.value = 24;
+    lfoGain.gain.value = 0.04;
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    lfo.connect(lfoGain);
+    lfoGain.connect(gain.gain);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 0.38);
+    lfo.stop(now + 0.38);
+  }
+
+  playCatnipZoom() {
+    if (this.muted) return;
+    [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 0.11, "triangle", 0.085, f * 1.15), i * 32);
+    });
+    setTimeout(() => this.playMeowVariant("happy"), 120);
+  }
+
+  playBoxPop() {
+    if (this.muted) return;
+    this.playTone(150, 0.13, "triangle", 0.16, 62);
+    setTimeout(() => this.playMeowVariant("scared"), 55);
   }
 
   startRoll(ballId) {
