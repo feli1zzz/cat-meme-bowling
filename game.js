@@ -433,6 +433,11 @@
     LANE_NEAR_HALF_W = w * 0.445;
     LANE_FAR_HALF_W = Math.min(w * 0.35, Math.max(w * 0.24, h * 0.48));
     VIEW_SCALE = Math.min(1.22, Math.max(0.62, Math.min(w / 820, h / 500)));
+    if (laneHintEl) {
+      laneHintEl.innerHTML = isTouchDevice()
+        ? '<span>单指按住拖拉蓄力松手发射</span><span class="dot">•</span><span>下方滑块调站位</span>'
+        : '<span>← / → 调站位</span><span class="dot">•</span><span>拖住球向后拉并松手发射</span><span class="dot">•</span><span>左右偏拉打出弧线</span>';
+    }
   }
 
   if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
@@ -1836,32 +1841,17 @@
     ctx.stroke();
     ctx.shadowBlur = 0;
 
-    // Decorative glowing sign inside deck (swaps cleanly to Boss nameplate when Boss is active!)
+    // Decorative glowing sign inside deck (hidden when Boss is active; Boss HUD draws on top layer!)
     const activeBoss = pins.find((p) => p.isBoss && !p.knocked && p.opacity > 0.05);
-    ctx.save();
-    const signY = HORIZON_Y - archH + 22;
-    if (activeBoss) {
-      const bw = Math.min(240, Math.max(150, (pFR.x - pFL.x) * 0.56));
-      const bh = 11;
-      const bx = CANVAS_W * 0.5 - bw * 0.5;
-      const by = signY + 4;
-      ctx.font = `900 ${Math.max(11, Math.round(13 * VIEW_SCALE))}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffd447";
-      ctx.fillText(`👑 杏鲍菇魔王 · HP ${activeBoss.hp}/${activeBoss.maxHp}`, CANVAS_W * 0.5, signY - 2);
-      ctx.fillStyle = "rgba(15, 8, 28, 0.9)";
-      roundRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, 7);
-      ctx.fill();
-      ctx.fillStyle = "#ff4fa3";
-      roundRect(ctx, bx, by, bw * Math.max(0, activeBoss.hp / activeBoss.maxHp), bh, 5);
-      ctx.fill();
-    } else {
+    if (!activeBoss) {
+      ctx.save();
+      const signY = HORIZON_Y - archH + 22;
       ctx.font = `900 ${Math.max(11, Math.round(14 * VIEW_SCALE))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
       ctx.fillText("★ 哈基米保龄球馆 · CAT MEME ALLEY ★", CANVAS_W * 0.5, signY + 2);
+      ctx.restore();
     }
-    ctx.restore();
 
     // Draw side gutters
     const nGL = worldToScreen(-(0.5 + GUTTER_RATIO), -0.06);
@@ -2415,6 +2405,32 @@
     drawExtraBalls();
     drawWaveEffect();
     drawParticlesAndTexts();
+
+    // Always draw Boss HP HUD on top layer so the giant Boss cat never covers it
+    const hudBoss = pins.find((p) => p.isBoss && !p.knocked && p.opacity > 0.05);
+    if (hudBoss) {
+      const bw = Math.min(260, Math.max(168, CANVAS_W * 0.28));
+      const bh = 12;
+      const bx = CANVAS_W * 0.5 - bw * 0.5;
+      const by = 28;
+      ctx.save();
+      ctx.font = `900 ${Math.max(12, Math.round(13 * VIEW_SCALE))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#160a24";
+      ctx.fillText(`👑 杏鲍菇魔王 · HP ${hudBoss.hp}/${hudBoss.maxHp}`, CANVAS_W * 0.5 + 1, by - 6);
+      ctx.fillStyle = "#ffd447";
+      ctx.fillText(`👑 杏鲍菇魔王 · HP ${hudBoss.hp}/${hudBoss.maxHp}`, CANVAS_W * 0.5, by - 7);
+      ctx.fillStyle = "rgba(15, 8, 28, 0.92)";
+      roundRect(ctx, bx - 3, by - 3, bw + 6, bh + 6, 8);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 212, 71, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#ff4fa3";
+      roundRect(ctx, bx, by, bw * Math.max(0, hudBoss.hp / hudBoss.maxHp), bh, 5);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -2556,7 +2572,15 @@
   }
   const bindHold = (btn, dir) => {
     if (!btn) return;
-    const on = (e) => { e.preventDefault(); keys[dir] = true; vibrate(8); };
+    const on = (e) => {
+      e.preventDefault();
+      if (phase === "aim") {
+        ball.x = Math.max(-0.42, Math.min(0.42, ball.x + (dir === "left" ? -0.05 : 0.05)));
+        syncPosSlider();
+      }
+      keys[dir] = true;
+      vibrate(8);
+    };
     const off = () => { keys[dir] = false; };
     btn.addEventListener("pointerdown", on, { passive: false });
     btn.addEventListener("pointerup", off);
