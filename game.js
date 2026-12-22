@@ -1060,7 +1060,12 @@
   function selectBall(idx) {
     selectedBallIdx = idx;
     const def = BALL_DEFS[idx];
-    audio.playUiTick();
+    audio.playBallMemeSound(def.id);
+    // Cute pop feedback on the ball on lane
+    if (phase === "aim") {
+      const bp = worldToScreen(ball.x, ball.z, 0.14);
+      spawnBurst(bp.x, bp.y, 6, [def.trailColor, "#ffd447", "#fff"], ["🎵"]);
+    }
     renderBallDock();
     updateUltHud();
     if (ultArmed) {
@@ -1543,6 +1548,7 @@
     if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 36);
     if (laneFlashTimer > 0) laneFlashTimer = Math.max(0, laneFlashTimer - dt);
     if (speedLineTimer > 0) speedLineTimer = Math.max(0, speedLineTimer - dt);
+    if (ballPokeBounce > 0) ballPokeBounce = Math.max(0, ballPokeBounce - dt * 1.1);
     for (let i = pawPrints.length - 1; i >= 0; i--) {
       pawPrints[i].life -= dt;
       if (pawPrints[i].life <= 0) pawPrints.splice(i, 1);
@@ -2621,7 +2627,7 @@
       ctx.restore();
     });
 
-    const sp = worldToScreen(ball.x, ball.z, ball.y);
+    const sp = worldToScreen(ball.x, ball.z, ball.y + ballPokeBounce);
     const radius = 38 * sp.scale * (def.id === "chonky" ? 1.12 : 1.0);
 
     // Contact shadow
@@ -2797,6 +2803,63 @@
   }
 
   // ==================== INPUT HANDLING ====================
+  let dragStartTarget = null; // "ball" | "pin" | null
+  let pokedPinRef = null;
+  let ballPokeBounce = 0;
+
+  function hitTestPin(pos) {
+    // Check nearest-to-camera standing pins first so clicking a cat face always picks the front one
+    const candidates = pins
+      .filter((p) => !p.knocked && p.opacity > 0.1)
+      .slice()
+      .sort((a, b) => a.z - b.z);
+    for (const p of candidates) {
+      const sp = worldToScreen(p.x, p.z, p.y + (p.hopY || 0));
+      const bossMul = p.isBoss ? 1.72 : 1.0;
+      const w = 96 * sp.scale * bossMul;
+      const h = 132 * sp.scale * bossMul;
+      if (Math.abs(pos.x - sp.x) <= w * 0.48 && pos.y >= sp.y - h && pos.y <= sp.y + 8) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function pokePin(pin) {
+    audio.playPinMemeSound(pin.variant, pin.isBoss);
+    vibrate(10);
+    pin.hopY = pin.isBoss ? 0.18 : 0.24;
+    pin.hitFlash = 0.14;
+    const v = PIN_VARIANTS[pin.variant];
+    const pokeQuotes = pin.isBoss
+      ? ["吼呜!", "别戳本王!", "哈——!"]
+      : pin.variant === 1
+      ? ["HUH?!", "哈？", "咋戳我?"]
+      : pin.variant === 2
+      ? ["咪呀!", "别戳!", "救命喵!"]
+      : pin.variant === 3
+      ? ["呵…", "别碰我", "就这？"]
+      : ["喵？", "我家也有", "戳啥?"];
+    pin.bubble = pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)];
+    pin.bubbleTimer = 1.4;
+    const sp = worldToScreen(pin.x, pin.z, 0.22);
+    spawnBurst(sp.x, sp.y - 24 * sp.scale, 6, ["#ffd447", "#2cf3ff", "#ff4fa3", "#fff"], ["🎵", "🐾"]);
+    if (pin.isBoss) {
+      shakeMag = Math.max(shakeMag, 4);
+      setCrtState("idle", "吼呜——！别戳杏鲍菇魔王！", "魔王正在生气！用 Q 必杀轰它！", v.img, "BOSS POKED!");
+    }
+  }
+
+  function pokeBall() {
+    const def = BALL_DEFS[selectedBallIdx];
+    audio.playBallMemeSound(def.id);
+    vibrate(10);
+    ballPokeBounce = 0.22;
+    const bp = worldToScreen(ball.x, ball.z, 0.18);
+    spawnBurst(bp.x, bp.y - 18, 8, [def.trailColor, "#ffd447", "#fff"], ["🎵", "🐾"]);
+    setCrtState("idle", `${def.name}：${def.quote}`, "拖住向后拉蓄力发射！", def.img, def.trait);
+  }
+
   function computeAimFromDrag() {
     const dx = dragCurr.x - dragStart.x;
     const dy = dragCurr.y - dragStart.y;
@@ -2862,6 +2925,15 @@
     const bp = worldToScreen(ball.x, ball.z);
     const distBall = Math.hypot(pos.x - bp.x, pos.y - (bp.y - 26));
 
+    // Check if the player poked a standing cat meme pin
+    const hitPin = hitTestPin(pos);
+    pokedPinRef = hitPin;
+    dragStartTarget = hitPin ? "pin" : distBall <= 72 ? "ball" : null;
+
+    if (hitPin) {
+      pokePin(hitPin);
+    }
+
     pointerDown = true;
     dragStart = pos;
     dragCurr = pos;
@@ -2900,14 +2972,20 @@
   function onPointerUp() {
     if (!pointerDown) return;
     pointerDown = false;
+    const moved = Math.hypot(dragCurr.x - dragStart.x, dragCurr.y - dragStart.y);
     if (dragMode === "throw" && aimPreview.valid && phase === "aim") {
       vibrate(14);
       launchBall(aimPreview.vx, aimPreview.vz, aimPreview.spin);
     } else {
+      if (moved < 16 && dragStartTarget === "ball" && phase === "aim") {
+        pokeBall();
+      }
       throwHudEl.classList.add("hidden");
       aimPreview.valid = false;
     }
     dragMode = null;
+    dragStartTarget = null;
+    pokedPinRef = null;
   }
 
   canvas.addEventListener("pointerdown", onPointerDown, { passive: false });

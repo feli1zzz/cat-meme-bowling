@@ -101,6 +101,93 @@ class MemeAudio {
     setTimeout(() => this.playMeowVariant("scared"), 55);
   }
 
+  // Iconic pure-synth cat meme sound for each bowling ball (zero TTS!)
+  playBallMemeSound(ballId) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    if (ballId === "oiia") {
+      // Snappy bouncy O-I-I-A rhythmic motif
+      const pattern = [
+        [330, 0, 0.06, "triangle"],
+        [392, 65, 0.055, "square"],
+        [392, 125, 0.055, "square"],
+        [440, 185, 0.08, "triangle"],
+        [523, 270, 0.065, "square"],
+        [440, 340, 0.06, "triangle"],
+        [392, 405, 0.11, "triangle"],
+      ];
+      pattern.forEach(([f, delay, dur, type]) => {
+        setTimeout(() => this.playTone(f, dur, type, type === "square" ? 0.05 : 0.095), delay);
+      });
+    } else if (ballId === "chonky") {
+      // Deep smug bass meow + cool sunglasses glint chime
+      this.playMeow(270, 180, 0.28, 0.11);
+      setTimeout(() => {
+        this.playTone(1318, 0.09, "sine", 0.065);
+        this.playTone(1975, 0.16, "triangle", 0.05);
+      }, 210);
+    } else if (ballId === "banana") {
+      // Trembling weeping kitten meow (sad descending vibrato)
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.09);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.38);
+      lfo.frequency.value = 18;
+      lfoG.gain.value = 26;
+      lfo.connect(lfoG);
+      lfoG.connect(osc.frequency);
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1250, now);
+      filter.Q.value = 3.8;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.095, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 0.44);
+      lfo.stop(now + 0.44);
+    } else {
+      // Mushroom cat: hollow boing + short deadpan "meow?"
+      this.playTone(185, 0.16, "sine", 0.14, 410);
+      setTimeout(() => this.playMeow(560, 720, 0.13, 0.08), 85);
+    }
+  }
+
+  // Distinct cat meme sound for each king-oyster-mushroom pin variant
+  playPinMemeSound(variant, isBoss = false) {
+    if (this.muted) return;
+    if (isBoss) {
+      this.playMeowVariant("angry");
+      setTimeout(() => this.playMeow(230, 140, 0.32, 0.11), 110);
+      return;
+    }
+    if (variant === 0) {
+      // Deadpan ginger cat: rising questioning "meow?"
+      this.playMeow(540, 740, 0.16, 0.085);
+    } else if (variant === 1) {
+      // HUH? calico cat: rising surprised double-blip formant
+      this.playTone(340, 0.09, "triangle", 0.09, 680);
+      setTimeout(() => this.playMeow(460, 880, 0.15, 0.09), 65);
+    } else if (variant === 2) {
+      // Screaming white cat: comical high panic squeak-meow
+      this.playMeowVariant("scared");
+    } else {
+      // Unimpressed side-eye tabby: flat low "heh... meow"
+      this.playTone(260, 0.08, "sawtooth", 0.045, 190);
+      setTimeout(() => this.playMeow(330, 240, 0.18, 0.07), 90);
+    }
+  }
+
   startRoll(ballId) {
     if (this.muted) return;
     const ctx = this.ensure();
