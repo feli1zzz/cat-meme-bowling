@@ -292,6 +292,7 @@
   const dramaSubEl = document.getElementById("drama-sub");
   const dramaImgEl = document.getElementById("drama-img");
   const modalEl = document.getElementById("gameover-modal");
+  const modalBadgeEl = document.getElementById("modal-badge");
   const modalTitleEl = document.getElementById("gameover-title");
   const modalSummaryEl = document.getElementById("gameover-summary");
   const modalStatsEl = document.getElementById("gameover-stats");
@@ -1061,6 +1062,7 @@
         shakeMag = 14;
         spawnBurst(CANVAS_W * 0.5, 220, 46, ["#ffd447", "#7bff6b", "#2cf3ff", "#ff4fa3"], ["⭐", "👑", "👍", "🐱"]);
         showDrama("strike", "STAGE CLEAR!", `第 ${st.id} 关通关！${"★".repeat(stars)}`, BALL_DEFS[selectedBallIdx].img);
+        setCrtState("strike", `第 ${st.id} 关通关！${"★".repeat(stars)}`, `用时 ${stageShotsUsed} 球清场，漂亮！`, BALL_DEFS[selectedBallIdx].img, `STAGE ${st.id} CLEAR`);
         renderStageBar();
         setTimeout(() => showStageResult(true, stars), 1450);
         return;
@@ -1183,12 +1185,14 @@
     btnModalSecondary.textContent = "重试本关";
 
     if (cleared) {
+      modalBadgeEl.textContent = `STAGE CLEAR · 第 ${st.id} 关通关`;
       modalTitleEl.textContent = hasNext ? `第 ${st.id} 关通关！${"★".repeat(stars)}` : "👑 全部 6 关制霸！";
       modalSummaryEl.textContent = hasNext
         ? `用时 ${stageShotsUsed} 球清场！下一关：${STAGES[currentStageIdx + 1].name}`
         : "你已击败巨型杏鲍菇魔王，成为哈基米保龄球传说！";
       btnPlayAgain.textContent = hasNext ? "挑战下一关 →" : "再战魔王关";
     } else {
+      modalBadgeEl.textContent = `TRY AGAIN · 第 ${st.id} 关未通关`;
       modalTitleEl.textContent = `差点就过啦！`;
       modalSummaryEl.textContent = `场上还剩 ${countStandingPins()} 只猫猫，试试用必杀技 (Q) 或换球突破！`;
       btnPlayAgain.textContent = "立即重战";
@@ -1292,6 +1296,7 @@
       <div class="stat-box"><strong>${best.pl.spares}</strong><span>补中 Spare</span></div>
       <div class="stat-box"><strong>${best.pl.bestStreak}</strong><span>最高连全中</span></div>
     `;
+    modalBadgeEl.textContent = "GAME OVER · 10 局结算";
     btnModalSecondary.classList.add("hidden");
     btnPlayAgain.textContent = "再来一局！";
     modalEl.classList.remove("hidden");
@@ -1786,12 +1791,30 @@
     ctx.stroke();
     ctx.shadowBlur = 0;
 
-    // Decorative glowing sign inside deck
+    // Decorative glowing sign inside deck (swaps cleanly to Boss nameplate when Boss is active!)
+    const activeBoss = pins.find((p) => p.isBoss && !p.knocked && p.opacity > 0.05);
     ctx.save();
-    ctx.font = "900 14px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
-    ctx.fillText("★ 哈基米保龄球馆 · CAT MEME ALLEY ★", CANVAS_W * 0.5, HORIZON_Y - 82);
+    if (activeBoss) {
+      const bw = 220;
+      const bh = 12;
+      const bx = CANVAS_W * 0.5 - bw * 0.5;
+      const by = HORIZON_Y - 82;
+      ctx.font = "900 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd447";
+      ctx.fillText(`👑 杏鲍菇魔王 · HP ${activeBoss.hp}/${activeBoss.maxHp}`, CANVAS_W * 0.5, by - 6);
+      ctx.fillStyle = "rgba(15, 8, 28, 0.9)";
+      roundRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, 7);
+      ctx.fill();
+      ctx.fillStyle = "#ff4fa3";
+      roundRect(ctx, bx, by, bw * Math.max(0, activeBoss.hp / activeBoss.maxHp), bh, 5);
+      ctx.fill();
+    } else {
+      ctx.font = "900 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
+      ctx.fillText("★ 哈基米保龄球馆 · CAT MEME ALLEY ★", CANVAS_W * 0.5, HORIZON_Y - 82);
+    }
     ctx.restore();
 
     // Draw side gutters
@@ -2174,25 +2197,9 @@
     }
     ctx.restore();
 
-    // Boss HP bar
-    if (!pin.knocked && pin.isBoss) {
-      const bw = 96 * sp.scale;
-      const bh = 10 * sp.scale;
-      const bx = sp.x - bw * 0.5;
-      const by = sp.y - h - 20 * sp.scale;
-      ctx.save();
-      ctx.fillStyle = "rgba(15, 8, 28, 0.85)";
-      roundRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, 6);
-      ctx.fill();
-      ctx.fillStyle = "#ff4fa3";
-      roundRect(ctx, bx, by, bw * Math.max(0, pin.hp / pin.maxHp), bh, 4);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = `900 ${Math.max(10, Math.round(11 * sp.scale))}px system-ui`;
-      ctx.textAlign = "center";
-      ctx.fillText(`BOSS ${pin.hp}/${pin.maxHp}`, sp.x, by - 5);
-      ctx.restore();
-    } else if (!pin.knocked && pin.bubble && pin.bubbleTimer > 0 && sp.scale > 0.42) {
+    // Skip floating speech bubbles for normal pins sitting next to the Boss so Boss stays spotless
+    const bossAlive = pins.some((p) => p.isBoss && !p.knocked);
+    if (!pin.knocked && !pin.isBoss && !bossAlive && pin.bubble && pin.bubbleTimer > 0 && sp.scale > 0.42) {
       ctx.save();
       const bx = sp.x;
       const by = sp.y - h - 10 * sp.scale;
