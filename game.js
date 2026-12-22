@@ -3,14 +3,14 @@
 
   // ==================== CONFIG & CONSTANTS ====================
   const CANVAS_W = 960;
-  const CANVAS_H = 560;
+  const CANVAS_H = 620;
 
-  // Perspective lane mapping (wide pin deck so all 10 cat faces are crisp & readable!)
-  const HORIZON_Y = 148;      // z = 1.08
-  const FOUL_Y = 492;         // z = 0.0
-  const LANE_NEAR_HALF_W = 365;
-  const LANE_FAR_HALF_W = 215;
-  const GUTTER_RATIO = 0.135; // gutter width relative to lane half-width on each side
+  // Perspective lane mapping (wide pin deck + generous slingshot drag room!)
+  const HORIZON_Y = 152;      // z = 1.08
+  const FOUL_Y = 508;         // z = 0.0
+  const LANE_NEAR_HALF_W = 378;
+  const LANE_FAR_HALF_W = 224;
+  const GUTTER_RATIO = 0.132; // gutter width relative to lane half-width on each side
   const DECK_Z = 1.08;
 
   const BALL_DEFS = [
@@ -144,6 +144,7 @@
   const ctx = canvas.getContext("2d");
   const scoreboardEl = document.getElementById("scoreboard");
   const ballListEl = document.getElementById("ball-list");
+  const ballActiveTipEl = document.getElementById("ball-active-tip");
   const pinCountPill = document.getElementById("pin-count-pill");
   const laneHintEl = document.getElementById("lane-hint");
   const throwHudEl = document.getElementById("throw-hud");
@@ -439,7 +440,7 @@
 
   function updatePinCounter() {
     const alive = countStandingPins();
-    pinCountPill.textContent = `场上球瓶：${alive} / 10`;
+    pinCountPill.textContent = `球瓶 ${alive}/10`;
   }
 
   // ==================== PROJECTION ====================
@@ -525,14 +526,13 @@
     BALL_DEFS.forEach((b, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
+      btn.title = `${b.name} · ${b.trait}：${b.desc}`;
       btn.className = "ball-card" + (idx === selectedBallIdx ? " active" : "");
       btn.innerHTML = `
         <span class="ball-hotkey">${b.hotkey}</span>
         <div class="ball-thumb"><img src="${b.img}" alt="${b.name}" /></div>
         <div class="ball-meta">
-          <div class="ball-name">${b.name}</div>
-          <div class="ball-trait">${b.trait}</div>
-          <div class="ball-desc">${b.desc}</div>
+          <div class="ball-name">${b.name.replace("球", "")}</div>
         </div>
       `;
       btn.addEventListener("click", () => {
@@ -541,6 +541,10 @@
       });
       ballListEl.appendChild(btn);
     });
+    const cur = BALL_DEFS[selectedBallIdx];
+    if (ballActiveTipEl && cur) {
+      ballActiveTipEl.textContent = cur.trait;
+    }
   }
 
   function selectBall(idx) {
@@ -565,7 +569,7 @@
       const el = document.createElement("div");
       el.className = "danmaku-item";
       el.textContent = txt;
-      el.style.top = `${8 + (i % 4) * 18}px`;
+      el.style.top = `${6 + (i % 2) * 18}px`;
       el.style.animationDelay = `${i * 0.22}s`;
       el.style.color = i % 3 === 0 ? "#ffd447" : i % 3 === 1 ? "#2cf3ff" : "#ff82c4";
       crtDanmakuEl.appendChild(el);
@@ -1312,6 +1316,25 @@
 
     if (!aimPreview.valid) return;
     const def = BALL_DEFS[selectedBallIdx];
+
+    // Subtle elastic slingshot drag line for tactile pull-back feedback
+    if (dragMode === "throw") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 212, 71, 0.72)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(bp.x, bp.y - 26);
+      ctx.lineTo(dragCurr.x, Math.min(CANVAS_H - 6, dragCurr.y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255, 79, 163, 0.85)";
+      ctx.beginPath();
+      ctx.arc(dragCurr.x, Math.min(CANVAS_H - 6, dragCurr.y), 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     let px = ball.x;
     let pz = ball.z;
     let pvx = aimPreview.vx;
@@ -1622,7 +1645,7 @@
     dragStart = pos;
     dragCurr = pos;
 
-    if (distBall <= 86 || pos.y < bp.y - 60) {
+    if (distBall <= 135 || pos.y < bp.y - 40) {
       dragMode = "throw";
       computeAimFromDrag();
     } else {
