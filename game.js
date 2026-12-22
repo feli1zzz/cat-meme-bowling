@@ -303,6 +303,19 @@
   const btnRestart = document.getElementById("btn-restart");
   const btnPlayAgain = document.getElementById("btn-play-again");
   const btnModalSecondary = document.getElementById("btn-modal-secondary");
+  const posSliderEl = document.getElementById("pos-slider");
+  const btnMoveLeft = document.getElementById("btn-move-left");
+  const btnMoveRight = document.getElementById("btn-move-right");
+
+  const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
+  function vibrate(pattern) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch {}
+    }
+  }
+  function syncPosSlider() {
+    if (posSliderEl) posSliderEl.value = String(Math.round(ball.x * 100));
+  }
 
   const audio = new window.MemeAudio();
 
@@ -718,6 +731,7 @@
     ball.trail = [];
     ball.fallOutTimer = 0;
     aimPreview.valid = false;
+    syncPosSlider();
   }
 
   function countStandingPins() {
@@ -1314,6 +1328,7 @@
       const move = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       if (move !== 0) {
         ball.x = Math.max(-0.42, Math.min(0.42, ball.x + move * 0.65 * dt));
+        syncPosSlider();
       }
       // Subtle pin idle bubbles
       pins.forEach((p) => {
@@ -2411,7 +2426,11 @@
       return;
     }
 
-    const power = Math.min(1, Math.max(0.28, dist / 185));
+    if (isTouchDevice()) {
+      laneHintEl.innerHTML = '<span>单指按住拖拉蓄力松手发射</span><span class="dot">•</span><span>下方滑块调站位</span>';
+    }
+    const powerDiv = isTouchDevice() ? 140 : 185;
+    const power = Math.min(1, Math.max(0.3, dist / powerDiv));
     const speed = 0.62 + power * 0.72;
     const angle = Math.max(-0.56, Math.min(0.56, Math.atan2(dirX, dirY)));
 
@@ -2447,15 +2466,21 @@
     pointerDown = true;
     dragStart = pos;
     dragCurr = pos;
+    if (canvas.setPointerCapture && ev.pointerId !== undefined) {
+      try { canvas.setPointerCapture(ev.pointerId); } catch {}
+    }
 
-    if (distBall <= 135 || pos.y < bp.y - 40) {
+    // On phones & touchscreens, dragging almost anywhere aims & throws smoothly;
+    // touching the far bottom left/right corners still slides standing position.
+    const edgePositionTap = pos.y > bp.y - 30 && Math.abs(pos.x - bp.x) > 135;
+    if (!edgePositionTap || distBall <= 150) {
       dragMode = "throw";
       computeAimFromDrag();
     } else {
       dragMode = "position";
-      // Move ball horizontally right away
       const laneX = (pos.x - CANVAS_W * 0.5) / LANE_NEAR_HALF_W;
       ball.x = Math.max(-0.42, Math.min(0.42, laneX));
+      syncPosSlider();
     }
     ev.preventDefault();
   }
@@ -2466,6 +2491,7 @@
     if (dragMode === "position") {
       const laneX = (dragCurr.x - CANVAS_W * 0.5) / LANE_NEAR_HALF_W;
       ball.x = Math.max(-0.42, Math.min(0.42, laneX));
+      syncPosSlider();
     } else if (dragMode === "throw") {
       computeAimFromDrag();
     }
@@ -2476,6 +2502,7 @@
     if (!pointerDown) return;
     pointerDown = false;
     if (dragMode === "throw" && aimPreview.valid && phase === "aim") {
+      vibrate(14);
       launchBall(aimPreview.vx, aimPreview.vz, aimPreview.spin);
     } else {
       throwHudEl.classList.add("hidden");
@@ -2484,10 +2511,29 @@
     dragMode = null;
   }
 
-  canvas.addEventListener("pointerdown", onPointerDown);
-  window.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
+  window.addEventListener("pointermove", onPointerMove, { passive: false });
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerUp);
+
+  // Mobile position slider & hold buttons
+  if (posSliderEl) {
+    posSliderEl.addEventListener("input", () => {
+      if (phase !== "aim") return;
+      ball.x = Math.max(-0.42, Math.min(0.42, Number(posSliderEl.value) / 100));
+    });
+  }
+  const bindHold = (btn, dir) => {
+    if (!btn) return;
+    const on = (e) => { e.preventDefault(); keys[dir] = true; vibrate(8); };
+    const off = () => { keys[dir] = false; };
+    btn.addEventListener("pointerdown", on, { passive: false });
+    btn.addEventListener("pointerup", off);
+    btn.addEventListener("pointerleave", off);
+    btn.addEventListener("pointercancel", off);
+  };
+  bindHold(btnMoveLeft, "left");
+  bindHold(btnMoveRight, "right");
 
   window.addEventListener("keydown", (ev) => {
     if (ev.key === "ArrowLeft" || ev.key.toLowerCase() === "a") keys.left = true;
@@ -2534,6 +2580,9 @@
   btnMode2p.addEventListener("click", () => startNewGame(2));
 
   // ==================== BOOT ====================
+  if (isTouchDevice()) {
+    laneHintEl.innerHTML = '<span>单指按住拖拉蓄力松手发射</span><span class="dot">•</span><span>下方滑块调站位</span>';
+  }
   startStage(0);
   requestAnimationFrame(tick);
 })();

@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>杏鲍菇猫保龄球 · Cat Meme Bowling</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -110,6 +110,16 @@
           </div>
         </div>
       </div>
+
+      <!-- Mobile / Touch Quick Positioning Bar -->
+      <div id="mobile-pos-bar" class="mobile-pos-bar" aria-label="站位调节">
+        <button id="btn-move-left" class="pos-btn" type="button" aria-label="向左移动">◀</button>
+        <div class="pos-slider-wrap">
+          <span class="pos-label">站位滑块</span>
+          <input id="pos-slider" class="pos-slider" type="range" min="-42" max="42" step="1" value="0" aria-label="左右调整发球站位" />
+        </div>
+        <button id="btn-move-right" class="pos-btn" type="button" aria-label="向右移动">▶</button>
+      </div>
     </main>
 
     <!-- Compact Ball Selector Pill Bar -->
@@ -126,7 +136,7 @@
     </footer>
   </div>
 
-  <script src="audio.js?v=4"></script>
-  <script src="game.js?v=4"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>

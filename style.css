@@ -30,13 +30,18 @@ html, body {
   color: var(--text-main);
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .app-shell {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 8px 12px 10px;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -457,6 +462,91 @@ html, body {
   max-height: 100%;
   aspect-ratio: 960 / 620;
   cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Mobile / Touch Quick Positioning Bar (shown on touch or narrow screens) */
+.mobile-pos-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid rgba(44, 243, 255, 0.28);
+  border-radius: 14px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+.pos-btn {
+  width: 44px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(44, 243, 255, 0.4);
+  background: rgba(44, 243, 255, 0.14);
+  color: var(--neon-cyan);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pos-btn:active {
+  background: rgba(44, 243, 255, 0.34);
+  transform: scale(0.95);
+}
+
+.pos-slider-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pos-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.pos-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 79, 163, 0.35), rgba(44, 243, 255, 0.45), rgba(255, 212, 71, 0.35));
+  outline: none;
+  touch-action: pan-x;
+}
+
+.pos-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff, var(--neon-cyan));
+  border: 2px solid #160c28;
+  box-shadow: 0 0 10px rgba(44, 243, 255, 0.7);
+  cursor: pointer;
+}
+
+.pos-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff, var(--neon-cyan));
+  border: 2px solid #160c28;
+  box-shadow: 0 0 10px rgba(44, 243, 255, 0.7);
+  cursor: pointer;
 }
 
 #game-canvas:active {
@@ -1031,7 +1121,51 @@ html, body {
   }
 }
 
+@media (max-width: 760px), (pointer: coarse) {
+  .mobile-pos-bar {
+    display: flex;
+  }
+}
+
 @media (max-width: 760px) {
+  .subtitle {
+    display: none;
+  }
+  .brand-text h1 {
+    font-size: 16px;
+  }
+  .chip {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .stage-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .stage-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .stage-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .stage-pill {
+    flex-shrink: 0;
+  }
+  .stage-info {
+    justify-content: space-between;
+  }
+  .throw-hud {
+    top: 8px;
+    right: 8px;
+    min-width: 142px;
+    padding: 6px 9px;
+    gap: 4px;
+  }
   .ball-dock {
     flex-direction: column;
     align-items: stretch;
@@ -1040,9 +1174,13 @@ html, body {
   .dock-meta {
     justify-content: space-between;
   }
+  .ult-btn {
+    flex: 1;
+    min-height: 36px;
+    font-size: 12px;
+  }
   .ball-active-tip {
-    display: inline;
-    max-width: none;
+    display: none;
   }
   .crt-left {
     flex-direction: column;
@@ -1059,6 +1197,7 @@ html, body {
     font-size: 10px;
     padding: 4px 10px;
     border-radius: 12px;
+    bottom: 6px;
   }
 }
 
