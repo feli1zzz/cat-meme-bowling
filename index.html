@@ -20,7 +20,8 @@
 
       <div class="hud-actions">
         <div class="mode-toggle" role="group" aria-label="游戏模式">
-          <button id="btn-mode-1p" class="chip active" type="button">单人 10 局</button>
+          <button id="btn-mode-stage" class="chip active" type="button">关卡闯关</button>
+          <button id="btn-mode-1p" class="chip" type="button">经典 10 局</button>
           <button id="btn-mode-2p" class="chip" type="button">双人对战</button>
         </div>
         <button id="btn-mute" class="icon-btn" type="button" title="音效开关 (M)">🔊</button>
@@ -28,9 +29,16 @@
       </div>
     </header>
 
-    <!-- 10-Frame Classic Bowling Scoreboard -->
-    <section class="scoreboard-wrap" aria-label="保龄球记分板">
-      <div id="scoreboard" class="scoreboard"></div>
+    <!-- Scoreboard / Stage Progress Bar -->
+    <section class="scoreboard-wrap" aria-label="记分板与关卡进度">
+      <div id="stage-bar" class="stage-bar">
+        <div id="stage-pills" class="stage-pills"></div>
+        <div class="stage-info">
+          <span id="stage-shots-pill" class="meta-pill shots-pill">剩余 2 球</span>
+          <span id="stage-wind-pill" class="meta-pill wind-pill hidden">风力 0</span>
+        </div>
+      </div>
+      <div id="scoreboard" class="scoreboard hidden"></div>
     </section>
 
     <!-- Main Stage -->
@@ -96,6 +104,7 @@
             <p id="gameover-summary" class="modal-summary">本场总分 0 分</p>
             <div id="gameover-stats" class="modal-stats"></div>
             <div class="modal-actions">
+              <button id="btn-modal-secondary" class="secondary-btn hidden" type="button">重试本关</button>
               <button id="btn-play-again" class="primary-btn" type="button">再来一局！</button>
             </div>
           </div>
@@ -107,6 +116,10 @@
     <footer class="ball-dock" aria-label="选择猫 meme 保龄球">
       <div id="ball-list" class="ball-list"></div>
       <div class="dock-meta">
+        <button id="btn-ultimate" class="ult-btn" type="button" title="能量满 100% 释放猫 Meme 必杀技 (Q)">
+          <span class="ult-bg" id="ult-fill"></span>
+          <span class="ult-label" id="ult-label">⚡ 能量 50% (Q)</span>
+        </button>
         <span id="ball-active-tip" class="ball-active-tip">强弧线 · 狂转散射</span>
         <span id="pin-count-pill" class="pin-count-pill">10 / 10</span>
       </div>

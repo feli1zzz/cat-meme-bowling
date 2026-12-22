@@ -30,6 +30,9 @@
       trailColor: "rgba(44, 243, 255, 0.7)",
       spinMode: "spin",
       quote: "O-I-I-A-O-I-I-A!",
+      ultName: "🌪️ 鬼畜旋风场",
+      ultShort: "旋风吸瓶",
+      ultDesc: "滚到瓶阵前吸附周围猫猫并旋风爆飞！",
     },
     {
       id: "chonky",
@@ -47,6 +50,9 @@
       trailColor: "rgba(255, 212, 71, 0.75)",
       spinMode: "heavy",
       quote: "墨镜一戴，十只全飞。",
+      ultName: "👑 霸道三倍裂变",
+      ultShort: "三球破甲",
+      ultDesc: "中路裂变 3 颗重磅橘球，双倍破甲碾压！",
     },
     {
       id: "banana",
@@ -64,6 +70,9 @@
       trailColor: "rgba(96, 195, 255, 0.75)",
       spinMode: "tear",
       quote: "呜呜呜我滚过去啦——",
+      ultName: "🌊 泪崩洪水冲锋",
+      ultShort: "全道浪潮",
+      ultDesc: "全宽眼泪海浪无视风力，推倒并削弱护甲！",
     },
     {
       id: "mushroom",
@@ -81,6 +90,9 @@
       trailColor: "rgba(255, 79, 163, 0.75)",
       spinMode: "wobble",
       quote: "我家也有👍 亲自开撞！",
+      ultName: "💥 陨石轰炸",
+      ultShort: "天降核爆",
+      ultDesc: "跃空重砸球阵中心，造成巨额范围破甲爆震！",
     },
   ];
 
@@ -93,20 +105,130 @@
 
   // Classic 10-pin layout spaced generously so every cat meme face shines
   const PIN_SETUP = [
-    // row 0 (head pin, index 0)
     { x: 0, z: 0.74, v: 0 },
-    // row 1
     { x: -0.115, z: 0.80, v: 1 },
     { x: 0.115, z: 0.80, v: 3 },
-    // row 2
     { x: -0.23, z: 0.86, v: 2 },
     { x: 0, z: 0.86, v: 0 },
     { x: 0.23, z: 0.86, v: 1 },
-    // row 3 (back row)
     { x: -0.345, z: 0.92, v: 3 },
     { x: -0.115, z: 0.92, v: 2 },
     { x: 0.115, z: 0.92, v: 0 },
     { x: 0.345, z: 0.92, v: 2 },
+  ];
+
+  // 6 Progressive Challenge Stages
+  const STAGES = [
+    {
+      id: 1,
+      name: "杏鲍菇入门",
+      shots: 2,
+      wind: 0,
+      startEnergy: 50,
+      tip: "热身关：2 球内全清，顺便攒满 Q 必杀能量！",
+      bumpers: [],
+      pins: PIN_SETUP.map((s) => ({ ...s, hp: 1 })),
+    },
+    {
+      id: 2,
+      name: "护法档板阵",
+      shots: 3,
+      wind: 0,
+      startEnergy: 60,
+      tip: "直球会被霓虹弹桩反弹！拉出弧线绕桩打击！",
+      bumpers: [
+        { x: -0.18, z: 0.56, r: 0.055 },
+        { x: 0.18, z: 0.56, r: 0.055 },
+      ],
+      pins: PIN_SETUP.map((s) => ({ ...s, hp: 1 })),
+    },
+    {
+      id: 3,
+      name: "鬼畜漂移阵",
+      shots: 3,
+      wind: 0,
+      startEnergy: 65,
+      tip: "前中排猫猫会左右横移，抓准时机或放旋风吸住！",
+      bumpers: [],
+      pins: [
+        { x: 0, z: 0.72, v: 1, hp: 1, moveAmp: 0.22, moveSpeed: 1.9, phase: 0 },
+        { x: -0.16, z: 0.80, v: 2, hp: 1, moveAmp: 0.12, moveSpeed: 1.45, phase: 1.2 },
+        { x: 0.16, z: 0.80, v: 3, hp: 1, moveAmp: 0.12, moveSpeed: 1.45, phase: 1.2 },
+        { x: -0.30, z: 0.88, v: 0, hp: 1, moveAmp: 0.08, moveSpeed: 1.15, phase: 2.4 },
+        { x: -0.10, z: 0.88, v: 1, hp: 1, moveAmp: 0.08, moveSpeed: 1.15, phase: 2.4 },
+        { x: 0.10, z: 0.88, v: 2, hp: 1, moveAmp: 0.08, moveSpeed: 1.15, phase: 2.4 },
+        { x: 0.30, z: 0.88, v: 0, hp: 1, moveAmp: 0.08, moveSpeed: 1.15, phase: 2.4 },
+        { x: -0.22, z: 0.94, v: 3, hp: 1 },
+        { x: 0, z: 0.94, v: 0, hp: 1 },
+        { x: 0.22, z: 0.94, v: 3, hp: 1 },
+      ],
+    },
+    {
+      id: 4,
+      name: "铁头护甲猫",
+      shots: 3,
+      wind: 0,
+      startEnergy: 75,
+      tip: "金色头盔猫有 2 点护甲！用墨镜橘球或必杀技破甲！",
+      bumpers: [{ x: 0, z: 0.50, r: 0.05 }],
+      pins: [
+        { x: 0, z: 0.74, v: 3, hp: 2 },
+        { x: -0.15, z: 0.80, v: 0, hp: 2 },
+        { x: 0.15, z: 0.80, v: 0, hp: 2 },
+        { x: -0.28, z: 0.87, v: 1, hp: 1 },
+        { x: -0.09, z: 0.87, v: 2, hp: 2 },
+        { x: 0.09, z: 0.87, v: 2, hp: 2 },
+        { x: 0.28, z: 0.87, v: 1, hp: 1 },
+        { x: -0.34, z: 0.93, v: 3, hp: 1 },
+        { x: 0, z: 0.93, v: 0, hp: 2 },
+        { x: 0.34, z: 0.93, v: 3, hp: 1 },
+      ],
+    },
+    {
+      id: 5,
+      name: "飓风交叉道",
+      shots: 4,
+      wind: 0.38,
+      startEnergy: 75,
+      tip: "强烈右侧横风！逆风瞄左或用香蕉猫海浪无视风力！",
+      bumpers: [
+        { x: -0.20, z: 0.44, r: 0.052 },
+        { x: 0.16, z: 0.60, r: 0.052 },
+      ],
+      pins: [
+        { x: 0, z: 0.74, v: 2, hp: 2 },
+        { x: -0.16, z: 0.80, v: 3, hp: 2 },
+        { x: 0.16, z: 0.80, v: 1, hp: 1 },
+        { x: -0.28, z: 0.87, v: 0, hp: 1, moveAmp: 0.09, moveSpeed: 1.6, phase: 0 },
+        { x: 0, z: 0.87, v: 0, hp: 2, moveAmp: 0.09, moveSpeed: 1.6, phase: 0 },
+        { x: 0.28, z: 0.87, v: 2, hp: 1, moveAmp: 0.09, moveSpeed: 1.6, phase: 0 },
+        { x: -0.32, z: 0.93, v: 1, hp: 1 },
+        { x: -0.11, z: 0.93, v: 3, hp: 2 },
+        { x: 0.11, z: 0.93, v: 3, hp: 2 },
+        { x: 0.32, z: 0.93, v: 1, hp: 1 },
+      ],
+    },
+    {
+      id: 6,
+      name: "杏鲍菇魔王",
+      shots: 4,
+      wind: -0.32,
+      startEnergy: 100,
+      tip: "BOSS 战！巨型魔王猫 4 HP，开局满能量轰炸它！",
+      bumpers: [
+        { x: -0.26, z: 0.56, r: 0.052, moveAmp: 0.11, moveSpeed: 1.4, phase: 0 },
+        { x: 0.26, z: 0.56, r: 0.052, moveAmp: 0.11, moveSpeed: 1.4, phase: Math.PI },
+      ],
+      pins: [
+        { x: 0, z: 0.82, v: 0, hp: 4, isBoss: true },
+        { x: -0.24, z: 0.78, v: 2, hp: 2 },
+        { x: 0.24, z: 0.78, v: 2, hp: 2 },
+        { x: -0.36, z: 0.89, v: 3, hp: 1 },
+        { x: -0.19, z: 0.92, v: 1, hp: 2 },
+        { x: 0.19, z: 0.92, v: 1, hp: 2 },
+        { x: 0.36, z: 0.89, v: 3, hp: 1 },
+      ],
+    },
   ];
 
   const STRIKE_LINES = [
@@ -143,6 +265,13 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
   const scoreboardEl = document.getElementById("scoreboard");
+  const stageBarEl = document.getElementById("stage-bar");
+  const stagePillsEl = document.getElementById("stage-pills");
+  const stageShotsPillEl = document.getElementById("stage-shots-pill");
+  const stageWindPillEl = document.getElementById("stage-wind-pill");
+  const ultBtnEl = document.getElementById("btn-ultimate");
+  const ultFillEl = document.getElementById("ult-fill");
+  const ultLabelEl = document.getElementById("ult-label");
   const ballListEl = document.getElementById("ball-list");
   const ballActiveTipEl = document.getElementById("ball-active-tip");
   const pinCountPill = document.getElementById("pin-count-pill");
@@ -166,11 +295,13 @@
   const modalTitleEl = document.getElementById("gameover-title");
   const modalSummaryEl = document.getElementById("gameover-summary");
   const modalStatsEl = document.getElementById("gameover-stats");
+  const btnModeStage = document.getElementById("btn-mode-stage");
   const btnMode1p = document.getElementById("btn-mode-1p");
   const btnMode2p = document.getElementById("btn-mode-2p");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
   const btnPlayAgain = document.getElementById("btn-play-again");
+  const btnModalSecondary = document.getElementById("btn-modal-secondary");
 
   const audio = new window.MemeAudio();
 
@@ -187,7 +318,27 @@
   PIN_VARIANTS.forEach((v) => preloadImage(v.img));
 
   // ==================== GAME STATE ====================
-  let mode = 1; // 1 = 1P, 2 = 2P
+  let mode = "stage"; // "stage" | 1 | 2
+  let currentStageIdx = 0;
+  let stageShotsLeft = 2;
+  let stageShotsUsed = 0;
+  let stageStars = {};
+  try {
+    stageStars = JSON.parse(localStorage.getItem("cat_meme_bowling_stars_v1") || "{}") || {};
+  } catch {
+    stageStars = {};
+  }
+  let currentWind = 0;
+  let bumpers = [];
+  let extraBalls = [];
+  let shockwaves = [];
+  let waveEffect = null;
+
+  // Ultimate skill state
+  let ultEnergy = 50;
+  let ultArmed = false;
+  let activeUlt = null; // { id, fired }
+
   let players = [];
   let currentPlayerIdx = 0;
   let selectedBallIdx = 0;
@@ -386,8 +537,8 @@
   }
 
   // ==================== PIN & BALL RESET ====================
-  function createPins() {
-    return PIN_SETUP.map((s, idx) => ({
+  function createPins(defs = PIN_SETUP) {
+    return defs.map((s, idx) => ({
       id: idx,
       homeX: s.x,
       homeZ: s.z,
@@ -397,10 +548,17 @@
       vx: 0,
       vz: 0,
       vy: 0,
-      radius: 0.044,
+      radius: s.isBoss ? 0.088 : 0.044,
       variant: s.v,
+      hp: s.hp || 1,
+      maxHp: s.hp || 1,
+      isBoss: !!s.isBoss,
+      moveAmp: s.moveAmp || 0,
+      moveSpeed: s.moveSpeed || 0,
+      movePhase: s.phase || 0,
+      hitFlash: 0,
       standing: true,
-      knocked: false, // counts toward score
+      knocked: false,
       tilt: 0,
       rot: 0,
       angVel: 0,
@@ -411,6 +569,137 @@
       hitCount: 0,
       opacity: 1,
     }));
+  }
+
+  function createBumpers(defs = []) {
+    return defs.map((b) => ({
+      homeX: b.x,
+      x: b.x,
+      z: b.z,
+      r: b.r || 0.052,
+      moveAmp: b.moveAmp || 0,
+      moveSpeed: b.moveSpeed || 0,
+      movePhase: b.phase || 0,
+      bounceAnim: 0,
+    }));
+  }
+
+  function addUltEnergy(amount) {
+    const prev = ultEnergy;
+    ultEnergy = Math.min(100, ultEnergy + amount);
+    if (prev < 100 && ultEnergy >= 100) {
+      audio.playUiTick();
+      spawnFloatText(CANVAS_W * 0.5, 118, "⚡ 必杀技就绪！(按 Q)", "#ffd447");
+    }
+    updateUltHud();
+  }
+
+  function updateUltHud() {
+    if (!ultBtnEl) return;
+    const def = BALL_DEFS[selectedBallIdx];
+    const pct = Math.round(ultEnergy);
+    ultFillEl.style.width = `${pct}%`;
+    ultBtnEl.classList.toggle("ready", ultEnergy >= 100 && !ultArmed);
+    ultBtnEl.classList.toggle("armed", ultArmed);
+    if (ultArmed) {
+      ultLabelEl.textContent = `已就绪: ${def.ultShort}!`;
+    } else if (ultEnergy >= 100) {
+      ultLabelEl.textContent = `⚡ ${def.ultShort} (Q)`;
+    } else {
+      ultLabelEl.textContent = `⚡ 能量 ${pct}%`;
+    }
+  }
+
+  function toggleArmUltimate() {
+    if (phase !== "aim") return;
+    if (ultEnergy < 100 && !ultArmed) {
+      audio.playTone(180, 0.09, "square", 0.06, 120);
+      spawnFloatText(CANVAS_W * 0.5, 420, `能量不足 (${Math.round(ultEnergy)}%)`, "#ff82c4");
+      return;
+    }
+    ultArmed = !ultArmed;
+    const def = BALL_DEFS[selectedBallIdx];
+    if (ultArmed) {
+      audio.playUltimateActivate();
+      shakeMag = Math.max(shakeMag, 6);
+      setCrtState("strike", `必杀技已装填：${def.ultName}`, `${def.ultDesc} 立刻投球释放！`, def.img, "ULTIMATE ARMED!");
+    } else {
+      audio.playUiTick();
+      setCrtState("idle", "已取消装填", "保留能量，下次随时按 Q 释放！", def.img, "ENERGY SAVED");
+    }
+    updateUltHud();
+  }
+
+  function renderStageBar() {
+    if (mode !== "stage") return;
+    stagePillsEl.innerHTML = "";
+    STAGES.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      const stars = stageStars[st.id] || 0;
+      btn.type = "button";
+      btn.className = "stage-pill" + (idx === currentStageIdx ? " active" : "") + (stars > 0 ? " cleared" : "");
+      btn.innerHTML = `<span>${st.id}.${st.name}</span>${stars > 0 ? `<span class="st-stars">${"★".repeat(stars)}</span>` : ""}`;
+      btn.addEventListener("click", () => {
+        if (phase === "rolling" || phase === "settling") return;
+        startStage(idx);
+      });
+      stagePillsEl.appendChild(btn);
+    });
+    stageShotsPillEl.textContent = `剩余 ${stageShotsLeft} 球`;
+    if (Math.abs(currentWind) > 0.01) {
+      stageWindPillEl.classList.remove("hidden");
+      stageWindPillEl.textContent = `风力 ${currentWind > 0 ? "→→" : "←←"} ${Math.round(Math.abs(currentWind) * 100)}`;
+    } else {
+      stageWindPillEl.classList.add("hidden");
+    }
+  }
+
+  function damagePin(pin, dmg, knockVx, knockVz, knockVy, sourceTag = "") {
+    if (pin.knocked) return false;
+    pin.hp -= dmg;
+    pin.hitFlash = 0.22;
+    pin.hitCount++;
+    ball.hitAnyPin = true;
+
+    const pt = worldToScreen(pin.x, pin.z, pin.y + (pin.isBoss ? 0.28 : 0.16));
+    if (pin.hp > 0) {
+      audio.playArmorClink();
+      addUltEnergy(12);
+      shakeMag = Math.max(shakeMag, pin.isBoss ? 9 : 6);
+      pin.bubble = pin.isBoss ? `HP ${pin.hp}/${pin.maxHp}` : "挡住了!";
+      pin.bubbleTimer = 1.2;
+      spawnBurst(pt.x, pt.y, 10, ["#ffd447", "#fff", "#ff9933"], ["🛡️", "✨"]);
+      spawnFloatText(pt.x, pt.y - 26, pin.isBoss ? `-${dmg} HP (${pin.hp})` : "破盾!", "#ffd447");
+      return false;
+    }
+
+    pin.hp = 0;
+    pin.knocked = true;
+    pin.standing = false;
+    pin.vx = knockVx;
+    pin.vz = knockVz;
+    pin.vy = Math.max(pin.vy, knockVy);
+    pin.angVel += (Math.random() - 0.5) * 18 + (knockVx >= 0 ? 10 : -10);
+
+    addUltEnergy(pin.isBoss ? 36 : 16);
+    spawnBurst(
+      pt.x,
+      pt.y,
+      pin.isBoss ? 36 : 10,
+      pin.isBoss ? ["#ffd447", "#ff4fa3", "#2cf3ff", "#7bff6b", "#fff"] : ["#ffd447", "#fff", "#ff4fa3", "#2cf3ff"],
+      pin.isBoss ? ["👑", "💥", "👍", "🐱"] : ["⭐", "💢", "🐾"]
+    );
+    if (pin.isBoss) {
+      hitstopTimer = 0.06;
+      shakeMag = Math.max(shakeMag, 20);
+      shockwaves.push({ x: pin.x, z: pin.z, r: 0.05, maxR: 0.58, life: 0.55, maxLife: 0.55, color: "#ffd447" });
+      spawnFloatText(pt.x, pt.y - 36, "魔王击破！", "#ffd447");
+      audio.playPinHit(1.0, true);
+    } else if (sourceTag) {
+      spawnFloatText(pt.x, pt.y - 22, sourceTag, "#2cf3ff");
+    }
+    updatePinCounter();
+    return true;
   }
 
   function resetBallPosition(keepX = false) {
@@ -434,13 +723,10 @@
     return pins.filter((p) => !p.knocked).length;
   }
 
-  function countStandingBeforeRoll() {
-    return pins.length - pins.filter((p) => p.wasDownBeforeRoll).length;
-  }
-
   function updatePinCounter() {
     const alive = countStandingPins();
-    pinCountPill.textContent = `球瓶 ${alive}/10`;
+    const total = pins.length || 10;
+    pinCountPill.textContent = `球瓶 ${alive}/${total}`;
   }
 
   // ==================== PROJECTION ====================
@@ -552,7 +838,12 @@
     const def = BALL_DEFS[idx];
     audio.playUiTick();
     renderBallDock();
-    setCrtState("idle", `已切换：${def.name}`, def.quote, def.img, `LANE 01 · ${def.trait}`);
+    updateUltHud();
+    if (ultArmed) {
+      setCrtState("strike", `已切换必杀：${def.ultName}`, def.ultDesc, def.img, "ULTIMATE ARMED!");
+    } else {
+      setCrtState("idle", `已切换：${def.name}`, `${def.ultName} · ${def.quote}`, def.img, `LANE 01 · ${def.trait}`);
+    }
   }
 
   function setCrtState(state, headline, sub, imgSrc = "assets/pin_ginger.png", tag = null) {
@@ -612,13 +903,66 @@
   }
 
   // ==================== GAME INIT & TURN FLOW ====================
+  function startStage(stageIdx) {
+    mode = "stage";
+    currentStageIdx = Math.max(0, Math.min(STAGES.length - 1, stageIdx));
+    const st = STAGES[currentStageIdx];
+    btnModeStage.classList.add("active");
+    btnMode1p.classList.remove("active");
+    btnMode2p.classList.remove("active");
+    stageBarEl.classList.remove("hidden");
+    scoreboardEl.classList.add("hidden");
+
+    stageShotsLeft = st.shots;
+    stageShotsUsed = 0;
+    currentWind = st.wind || 0;
+    bumpers = createBumpers(st.bumpers || []);
+    pins = createPins(st.pins);
+    extraBalls = [];
+    shockwaves = [];
+    waveEffect = null;
+    activeUlt = null;
+    ultArmed = false;
+    ultEnergy = st.startEnergy ?? 50;
+
+    resetBallPosition(false);
+    particles = [];
+    floatTexts = [];
+    phase = "aim";
+    modalEl.classList.add("hidden");
+    dramaBannerEl.classList.add("hidden");
+    laneHintEl.style.opacity = "1";
+    renderStageBar();
+    renderBallDock();
+    updateUltHud();
+    updatePinCounter();
+    setCrtState("idle", `第 ${st.id} 关 · ${st.name}`, st.tip, st.pins.some((p) => p.isBoss) ? "assets/pin_scream.png" : "assets/pin_ginger.png", `STAGE ${st.id}/${STAGES.length} · ${st.shots} SHOTS`);
+  }
+
   function startNewGame(newMode = mode) {
+    if (newMode === "stage") {
+      startStage(currentStageIdx);
+      return;
+    }
     mode = newMode;
+    btnModeStage.classList.remove("active");
     btnMode1p.classList.toggle("active", mode === 1);
     btnMode2p.classList.toggle("active", mode === 2);
+    stageBarEl.classList.add("hidden");
+    scoreboardEl.classList.remove("hidden");
+
+    currentWind = 0;
+    bumpers = [];
+    extraBalls = [];
+    shockwaves = [];
+    waveEffect = null;
+    activeUlt = null;
+    ultArmed = false;
+    ultEnergy = 50;
+
     players = mode === 1 ? [createPlayer("玩家 1")] : [createPlayer("玩家 1"), createPlayer("玩家 2")];
     currentPlayerIdx = 0;
-    pins = createPins();
+    pins = createPins(PIN_SETUP);
     resetBallPosition(false);
     particles = [];
     floatTexts = [];
@@ -629,8 +973,9 @@
     updatePinCounter();
     renderScoreboard();
     renderBallDock();
+    updateUltHud();
     const def = BALL_DEFS[selectedBallIdx];
-    setCrtState("idle", "我家也有 👍", `拖住猫球向后拉蓄力发射！当前：${def.name}`, "assets/pin_ginger.png", "FRAME 1 · ROLL 1");
+    setCrtState("idle", "我家也有 👍", `拖住猫球向后拉蓄力！当前：${def.name}`, "assets/pin_ginger.png", "FRAME 1 · ROLL 1");
   }
 
   function launchBall(vx, vz, spin) {
@@ -644,6 +989,31 @@
     ball.inGutter = false;
     ball.hitAnyPin = false;
     ball.trail = [];
+    extraBalls = [];
+    waveEffect = null;
+    if (ultArmed) {
+      activeUlt = { id: def.id, fired: false, armedSpin: true };
+      ultArmed = false;
+      ultEnergy = 0;
+      updateUltHud();
+      audio.playUltimateActivate();
+      if (def.id === "banana") {
+        // Unleash tidal wave immediately!
+        waveEffect = { z: -0.02, speed: 1.08, hitIds: new Set() };
+        activeUlt.fired = true;
+        audio.playUltimateBoom("wave");
+        showDrama("spare", "泪崩海浪!", "全宽眼泪冲锋，无视风力！", def.img);
+      }
+    } else {
+      activeUlt = null;
+    }
+
+    if (mode === "stage") {
+      stageShotsLeft = Math.max(0, stageShotsLeft - 1);
+      stageShotsUsed++;
+      renderStageBar();
+    }
+
     pins.forEach((p) => {
       p.wasDownBeforeRoll = p.knocked;
       if (!p.knocked && Math.random() < 0.65) {
@@ -659,11 +1029,77 @@
     const spdRatio = Math.min(1, vz / 1.15);
     audio.playRelease(spdRatio);
     audio.startRoll(def.id);
-    setCrtState("idle", def.id === "oiia" ? "O-I-I-A 发射！" : "冲鸭哈基米！！", def.quote, def.img, "ROLLING...");
+    if (activeUlt) {
+      setCrtState("strike", `必杀技释放：${def.ultName}`, def.ultDesc, def.img, "ULTIMATE!");
+    } else {
+      setCrtState("idle", def.id === "oiia" ? "O-I-I-A 发射！" : "冲鸭哈基米！！", def.quote, def.img, "ROLLING...");
+    }
   }
 
   function finishRoll() {
     audio.stopRoll();
+    activeUlt = null;
+    extraBalls = [];
+    waveEffect = null;
+
+    if (mode === "stage") {
+      const st = STAGES[currentStageIdx];
+      const standingLeft = countStandingPins();
+      const downBefore = pins.filter((pin) => pin.wasDownBeforeRoll).length;
+      const downNow = pins.length - standingLeft;
+      const knockedThisRoll = Math.max(0, downNow - downBefore);
+
+      if (standingLeft === 0) {
+        const stars = stageShotsUsed === 1 ? 3 : stageShotsLeft >= 1 ? 2 : 1;
+        stageStars[st.id] = Math.max(stageStars[st.id] || 0, stars);
+        try {
+          localStorage.setItem("cat_meme_bowling_stars_v1", JSON.stringify(stageStars));
+        } catch {}
+        audio.playStageClear();
+        laneFlashColor = "#7bff6b";
+        laneFlashTimer = 0.7;
+        shakeMag = 14;
+        spawnBurst(CANVAS_W * 0.5, 220, 46, ["#ffd447", "#7bff6b", "#2cf3ff", "#ff4fa3"], ["⭐", "👑", "👍", "🐱"]);
+        showDrama("strike", "STAGE CLEAR!", `第 ${st.id} 关通关！${"★".repeat(stars)}`, BALL_DEFS[selectedBallIdx].img);
+        renderStageBar();
+        setTimeout(() => showStageResult(true, stars), 1450);
+        return;
+      }
+
+      if (stageShotsLeft <= 0) {
+        audio.playGutter();
+        setCrtState("gutter", `挑战失败 · 还剩 ${standingLeft} 只`, "试试拉弧线避开档板，或攒满 Q 必杀技一发清屏！", "assets/pin_sideeye.png", `STAGE ${st.id} FAILED`);
+        setTimeout(() => showStageResult(false, 0), 1150);
+        return;
+      }
+
+      // Bonus small energy catch-up if missed
+      if (knockedThisRoll === 0) addUltEnergy(14);
+      setCrtState("idle", `还剩 ${standingLeft} 只！剩余 ${stageShotsLeft} 球`, ultEnergy >= 100 ? "⚡ 必杀技已满，按 Q 终结它们！" : "调整站位补刀，或者换墨镜橘球破甲！", "assets/pin_scream.png", `STAGE ${st.id} · ${stageShotsLeft} LEFT`);
+
+      setTimeout(() => {
+        pins.forEach((pin) => {
+          if (pin.knocked) {
+            pin.opacity = 0;
+            pin.standing = false;
+          } else {
+            pin.y = 0;
+            pin.vx = 0;
+            pin.vz = 0;
+            pin.vy = 0;
+            pin.tilt = 0;
+            pin.rot = 0;
+            pin.angVel = 0;
+          }
+        });
+        resetBallPosition(false);
+        phase = "aim";
+        renderStageBar();
+        updatePinCounter();
+      }, 950);
+      return;
+    }
+
     const p = players[currentPlayerIdx];
     const turn = getTurnContext(p);
     const downBefore = pins.filter((pin) => pin.wasDownBeforeRoll).length;
@@ -683,6 +1119,7 @@
       p.strikes++;
       p.streak++;
       p.bestStreak = Math.max(p.bestStreak, p.streak);
+      addUltEnergy(25);
       const label = p.streak >= 4 ? "FOUR-BAGGER!" : p.streak === 3 ? "TURKEY! 三连全中" : p.streak === 2 ? "DOUBLE! 双全中" : "STRIKE!";
       const line = STRIKE_LINES[Math.floor(Math.random() * STRIKE_LINES.length)];
       audio.playStrike(p.streak >= 3);
@@ -697,6 +1134,7 @@
     } else if (isSpare) {
       p.spares++;
       p.streak = 0;
+      addUltEnergy(18);
       const line = SPARE_LINES[Math.floor(Math.random() * SPARE_LINES.length)];
       audio.playSpare();
       laneFlashColor = "#2cf3ff";
@@ -710,6 +1148,7 @@
     } else if (isGutter) {
       p.gutters++;
       p.streak = 0;
+      addUltEnergy(12);
       const line = GUTTER_LINES[Math.floor(Math.random() * GUTTER_LINES.length)];
       audio.playGutter();
       setCrtState("gutter", "GUTTER! 洗沟啦", line, "assets/pin_sideeye.png", `FRAME ${turn.frameNum} · OOPS`);
@@ -719,7 +1158,7 @@
       p.streak = 0;
       const isSplit = standingLeft >= 2 && standingLeft <= 4 && turn.rollInFrame === 1 && !hasAdjacentStanding();
       if (isSplit) {
-        setCrtState("idle", `分瓶！打倒 ${knockedThisRoll} 只`, "这怎么补啊喵？试试香蕉猫弹射球！", "assets/pin_scream.png", `LEFT ${standingLeft} PINS`);
+        setCrtState("idle", `分瓶！打倒 ${knockedThisRoll} 只`, "这怎么补啊喵？试试香蕉猫弹射球或按 Q 必杀！", "assets/pin_scream.png", `LEFT ${standingLeft} PINS`);
       } else {
         setCrtState("idle", `击倒 ${knockedThisRoll} 只杏鲍菇！`, `场上还剩 ${standingLeft} 只在瑟瑟发抖`, "assets/pin_huh.png", `LEFT ${standingLeft} PINS`);
       }
@@ -734,6 +1173,35 @@
     setTimeout(() => {
       advanceTurn(p, turn);
     }, delayMs);
+  }
+
+  function showStageResult(cleared, stars) {
+    phase = "gameover";
+    const st = STAGES[currentStageIdx];
+    const hasNext = currentStageIdx < STAGES.length - 1;
+    btnModalSecondary.classList.remove("hidden");
+    btnModalSecondary.textContent = "重试本关";
+
+    if (cleared) {
+      modalTitleEl.textContent = hasNext ? `第 ${st.id} 关通关！${"★".repeat(stars)}` : "👑 全部 6 关制霸！";
+      modalSummaryEl.textContent = hasNext
+        ? `用时 ${stageShotsUsed} 球清场！下一关：${STAGES[currentStageIdx + 1].name}`
+        : "你已击败巨型杏鲍菇魔王，成为哈基米保龄球传说！";
+      btnPlayAgain.textContent = hasNext ? "挑战下一关 →" : "再战魔王关";
+    } else {
+      modalTitleEl.textContent = `差点就过啦！`;
+      modalSummaryEl.textContent = `场上还剩 ${countStandingPins()} 只猫猫，试试用必杀技 (Q) 或换球突破！`;
+      btnPlayAgain.textContent = "立即重战";
+      btnModalSecondary.classList.add("hidden");
+    }
+
+    modalStatsEl.innerHTML = `
+      <div class="stat-box"><strong>${st.id}/${STAGES.length}</strong><span>当前关卡</span></div>
+      <div class="stat-box"><strong>${stageShotsUsed}</strong><span>使用球数</span></div>
+      <div class="stat-box"><strong>${cleared ? "★".repeat(stars) : countStandingPins() + "剩"}</strong><span>${cleared ? "星级评价" : "剩余目标"}</span></div>
+    `;
+    modalEl.classList.remove("hidden");
+    renderStageBar();
   }
 
   function hasAdjacentStanding() {
@@ -824,6 +1292,8 @@
       <div class="stat-box"><strong>${best.pl.spares}</strong><span>补中 Spare</span></div>
       <div class="stat-box"><strong>${best.pl.bestStreak}</strong><span>最高连全中</span></div>
     `;
+    btnModalSecondary.classList.add("hidden");
+    btnPlayAgain.textContent = "再来一局！";
     modalEl.classList.remove("hidden");
     renderScoreboard();
   }
@@ -858,13 +1328,204 @@
 
     const def = BALL_DEFS[selectedBallIdx];
 
+    // Update moving bumpers & moving standing pins across all active phases
+    for (const b of bumpers) {
+      if (b.bounceAnim > 0) b.bounceAnim = Math.max(0, b.bounceAnim - dt * 5);
+      if (b.moveAmp > 0) {
+        b.x = b.homeX + Math.sin(elapsed * b.moveSpeed + b.movePhase) * b.moveAmp;
+      }
+    }
+    for (const pin of pins) {
+      if (pin.hitFlash > 0) pin.hitFlash = Math.max(0, pin.hitFlash - dt);
+      if (!pin.knocked && pin.opacity > 0.05 && pin.moveAmp > 0) {
+        pin.x = pin.homeX + Math.sin(elapsed * pin.moveSpeed + pin.movePhase) * pin.moveAmp;
+      }
+    }
+
+    // Update shockwaves
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      const p = 1 - sw.life / sw.maxLife;
+      sw.r = 0.04 + (sw.maxR - 0.04) * p;
+      if (sw.life <= 0) shockwaves.splice(i, 1);
+    }
+
     if (phase === "rolling" || phase === "settling") {
+      // Helper to collide a ball (main or split clone) with bumpers & pins
+      const collideBallObj = (bo, radius, mass, dmg, isClone = false) => {
+        if (bo.inGutter || bo.z >= DECK_Z + 0.14) return;
+        // Bumper collisions
+        for (const bmp of bumpers) {
+          const dx = bo.x - bmp.x;
+          const dz = bo.z - bmp.z;
+          const dist = Math.hypot(dx, dz);
+          const minD = radius + bmp.r;
+          if (dist < minD && dist > 0.0001) {
+            const nx = dx / dist;
+            const nz = dz / dist;
+            bo.x = bmp.x + nx * minD;
+            bo.z = bmp.z + nz * minD;
+            if (isClone && dmg >= 2) {
+              // Heavy split balls plow past gently
+              bo.vx += nx * 0.25;
+            } else {
+              const vn = bo.vx * nx + bo.vz * nz;
+              if (vn < 0) {
+                bo.vx -= 1.65 * vn * nx;
+                bo.vz -= 1.45 * vn * nz;
+                // Ensure forward momentum isn't stuck bouncing backward forever
+                if (bo.vz < 0.28) bo.vz = 0.35;
+              }
+            }
+            bmp.bounceAnim = 1.0;
+            audio.playBumperBoing();
+            addUltEnergy(6);
+            shakeMag = Math.max(shakeMag, 5);
+            const pt = worldToScreen(bmp.x, bmp.z, 0.12);
+            spawnBurst(pt.x, pt.y, 7, ["#ff4fa3", "#2cf3ff", "#ffd447"], ["BOING!"]);
+          }
+        }
+
+        // Pin collisions
+        for (const pin of pins) {
+          if (pin.opacity <= 0.05) continue;
+          const dx = pin.x - bo.x;
+          const dz = pin.z - bo.z;
+          const dist = Math.hypot(dx, dz);
+          const minDist = radius + pin.radius;
+          if (dist < minDist && dist > 0.0001) {
+            const nx = dx / dist;
+            const nz = dz / dist;
+            const overlap = minDist - dist;
+            if (!pin.knocked && !pin.isBoss) {
+              pin.x += nx * overlap * 0.72;
+              pin.z += nz * overlap * 0.72;
+            }
+            bo.x -= nx * overlap * 0.28;
+            bo.z -= nz * overlap * 0.28;
+
+            const rvx = pin.vx - bo.vx;
+            const rvz = pin.vz - bo.vz;
+            const velAlongNormal = rvx * nx + rvz * nz;
+            if (velAlongNormal < 0) {
+              const pinMass = pin.isBoss ? 2.6 : 1.0;
+              const e = Math.min(1.3, 0.72 * def.bounce);
+              const j = (-(1 + e) * velAlongNormal) / (1 / pinMass + 1 / mass);
+
+              const spinKick = def.id === "oiia" ? bo.spin * 0.45 : bo.spin * 0.15;
+              const kvx = (j / pinMass) * nx + spinKick;
+              const kvz = (j / pinMass) * nz + (def.id === "chonky" ? 0.2 : 0.08);
+              const kvy = 1.3 + Math.min(2.4, Math.abs(j) * 0.9);
+
+              // Ball deflection (less for heavy chonky cat)
+              const deflect = def.id === "chonky" ? 0.5 : 1.0;
+              bo.vx -= (j / mass) * nx * deflect;
+              bo.vz -= (j / mass) * nz * deflect;
+
+              if (!pin.knocked) {
+                const broke = damagePin(pin, dmg, kvx, kvz, kvy, isClone ? "裂变!" : "");
+                if (broke) {
+                  if (pin.id === 0) {
+                    hitstopTimer = 0.028;
+                    shakeMag = Math.max(shakeMag, 12);
+                    spawnFloatText(worldToScreen(pin.x, pin.z, 0.2).x, worldToScreen(pin.x, pin.z, 0.2).y - 24, def.id === "mushroom" ? "头槌!" : "BOOM!", "#ffd447");
+                  } else {
+                    shakeMag = Math.max(shakeMag, 6);
+                  }
+                }
+                const now = performance.now();
+                if (now - ball.lastPinHitTime > 40) {
+                  audio.playPinHit(Math.min(1, Math.abs(j) * 0.6), Math.random() < 0.55);
+                  ball.lastPinHitTime = now;
+                }
+              }
+            }
+          }
+        }
+      };
+
       // Ball integration
       if (ball.active) {
         // Apply curve spin force gradually down the oiled lane
         if (!ball.inGutter && ball.z > 0.14 && ball.z < 0.98) {
           const hookFactor = 0.25 + ball.z * 0.95;
           ball.vx += ball.spin * hookFactor * dt * 0.62;
+          // Cross-wind interference (ignored by Banana tidal wave!)
+          if (currentWind !== 0 && !(activeUlt && activeUlt.id === "banana")) {
+            ball.vx += currentWind * dt * 0.52;
+          }
+        }
+
+        // Handle active ultimate skills
+        if (activeUlt) {
+          if (activeUlt.id === "oiia" && !ball.inGutter && ball.z > 0.42 && ball.z < 0.96) {
+            // Pull nearby pins inward into the spinning vortex
+            pins.forEach((p) => {
+              if (!p.knocked && p.opacity > 0.05) {
+                const dx = ball.x - p.x;
+                const dz = ball.z - p.z;
+                const d = Math.hypot(dx, dz);
+                if (d < 0.46 && d > 0.02) {
+                  p.x += (dx / d) * dt * 0.48;
+                  p.z += (dz / d) * dt * 0.34;
+                }
+              }
+            });
+            if (!activeUlt.fired && ball.z >= 0.78) {
+              activeUlt.fired = true;
+              audio.playUltimateBoom("tornado");
+              shakeMag = Math.max(shakeMag, 16);
+              shockwaves.push({ x: ball.x, z: ball.z, r: 0.05, maxR: 0.55, life: 0.5, maxLife: 0.5, color: "#2cf3ff" });
+              pins.forEach((p) => {
+                if (!p.knocked && Math.hypot(p.x - ball.x, p.z - ball.z) < 0.48) {
+                  const ang = Math.atan2(p.z - ball.z, p.x - ball.x);
+                  damagePin(p, 2, Math.cos(ang) * 1.4, Math.sin(ang) * 1.2 + 0.5, 2.5, "旋风!");
+                }
+              });
+            }
+          } else if (activeUlt.id === "chonky" && !activeUlt.fired && ball.z >= 0.36) {
+            activeUlt.fired = true;
+            audio.playUltimateBoom("split");
+            shakeMag = Math.max(shakeMag, 10);
+            spawnFloatText(worldToScreen(ball.x, ball.z, 0.1).x, worldToScreen(ball.x, ball.z, 0.1).y - 36, "三倍裂变！", "#ffd447");
+            [-0.36, 0.36].forEach((dvx) => {
+              extraBalls.push({
+                x: ball.x,
+                z: ball.z,
+                vx: ball.vx + dvx,
+                vz: Math.max(0.86, ball.vz * 1.05),
+                spin: 0,
+                rot: 0,
+                radius: def.radius * 0.9,
+                inGutter: false,
+                active: true,
+              });
+            });
+          } else if (activeUlt.id === "mushroom" && !activeUlt.fired) {
+            // Parabolic leap into the pin deck then massive meteor slam!
+            if (ball.z >= 0.42 && ball.z < 0.80) {
+              const t = (ball.z - 0.42) / 0.38;
+              ball.y = Math.sin(t * Math.PI) * 1.15;
+            } else if (ball.z >= 0.80) {
+              ball.y = 0;
+              activeUlt.fired = true;
+              audio.playUltimateBoom("meteor");
+              hitstopTimer = 0.065;
+              shakeMag = 24;
+              laneFlashColor = "#ff4fa3";
+              laneFlashTimer = 0.55;
+              shockwaves.push({ x: ball.x, z: ball.z, r: 0.06, maxR: 0.64, life: 0.6, maxLife: 0.6, color: "#ff4fa3" });
+              spawnBurst(worldToScreen(ball.x, ball.z, 0.15).x, worldToScreen(ball.x, ball.z, 0.15).y, 44, ["#ff4fa3", "#ffd447", "#fff", "#2cf3ff"], ["💥", "👍", "🍄"]);
+              spawnFloatText(worldToScreen(ball.x, ball.z, 0.25).x, worldToScreen(ball.x, ball.z, 0.25).y - 34, "陨石轰炸！", "#ff4fa3");
+              pins.forEach((p) => {
+                if (!p.knocked && Math.hypot(p.x - ball.x, p.z - ball.z) < 0.54) {
+                  const ang = Math.atan2(p.z - ball.z, p.x - ball.x);
+                  damagePin(p, 2, Math.cos(ang) * 1.5, Math.sin(ang) * 1.2 + 0.5, 2.7, "震飞!");
+                }
+              });
+            }
+          }
         }
 
         // Friction
@@ -883,21 +1544,18 @@
 
         // Check gutters
         const gutterEdge = 0.505;
-        if (!ball.inGutter && Math.abs(ball.x) > gutterEdge && ball.z < 0.99) {
+        if (!ball.inGutter && Math.abs(ball.x) > gutterEdge && ball.z < 0.99 && !(activeUlt && activeUlt.id === "mushroom" && ball.y > 0.2)) {
           ball.inGutter = true;
           ball.gutterSide = Math.sign(ball.x);
           ball.vx = 0;
           ball.spin = 0;
-          ball.x = ball.gutterSide * (0.575);
+          ball.x = ball.gutterSide * 0.575;
           shakeMag = Math.max(shakeMag, 4);
           audio.playTone(130, 0.16, "triangle", 0.14, 70);
           const pt = worldToScreen(ball.x, ball.z);
           spawnFloatText(pt.x, pt.y - 26, "噗通! 洗沟", "#ff6b81");
         }
-
-        if (ball.inGutter) {
-          ball.x = ball.gutterSide * 0.575;
-        }
+        if (ball.inGutter) ball.x = ball.gutterSide * 0.575;
 
         // Trail
         if (ball.z < DECK_Z + 0.08) {
@@ -907,7 +1565,6 @@
         ball.trail.forEach((tr) => (tr.a -= dt * 2.2));
         ball.trail = ball.trail.filter((tr) => tr.a > 0);
 
-        // Banana tear particles while rolling
         if (def.spinMode === "tear" && !ball.inGutter && Math.random() < dt * 24) {
           const pt = worldToScreen(ball.x, ball.z);
           particles.push({
@@ -923,74 +1580,14 @@
           });
         }
 
-        // Sound update
         audio.updateRoll(Math.min(1, ball.vz / 1.1), def.id, dt);
 
-        // Ball -> Pin collisions
-        if (!ball.inGutter && ball.z < DECK_Z + 0.12) {
-          for (const pin of pins) {
-            if (pin.opacity <= 0.05) continue;
-            const dx = pin.x - ball.x;
-            const dz = pin.z - ball.z;
-            const dist = Math.hypot(dx, dz);
-            const minDist = def.radius + pin.radius;
-            if (dist < minDist && dist > 0.0001) {
-              const nx = dx / dist;
-              const nz = dz / dist;
-              const overlap = minDist - dist;
-              pin.x += nx * overlap * 0.85;
-              pin.z += nz * overlap * 0.85;
-              ball.x -= nx * overlap * 0.15;
-              ball.z -= nz * overlap * 0.15;
-
-              const rvx = pin.vx - ball.vx;
-              const rvz = pin.vz - ball.vz;
-              const velAlongNormal = rvx * nx + rvz * nz;
-              if (velAlongNormal < 0) {
-                const pinMass = 1.0;
-                const e = Math.min(1.3, 0.72 * def.bounce);
-                const j = (-(1 + e) * velAlongNormal) / (1 / pinMass + 1 / def.mass);
-
-                // Extra chaos for OIIA spin cat!
-                const spinKick = def.id === "oiia" ? ball.spin * 0.45 : ball.spin * 0.15;
-                pin.vx += (j / pinMass) * nx + spinKick;
-                pin.vz += (j / pinMass) * nz + (def.id === "chonky" ? 0.18 : 0.06);
-                pin.vy = Math.max(pin.vy, 1.3 + Math.min(2.4, Math.abs(j) * 0.9));
-                pin.angVel += (Math.random() - 0.5) * 18 + (nx >= 0 ? 10 : -10);
-
-                // Ball deflection (less for chonky heavy cat!)
-                const deflect = def.id === "chonky" ? 0.55 : 1.0;
-                ball.vx -= (j / def.mass) * nx * deflect;
-                ball.vz -= (j / def.mass) * nz * deflect;
-
-                if (!pin.knocked) {
-                  pin.knocked = true;
-                  pin.standing = false;
-                  pin.hitCount++;
-                  ball.hitAnyPin = true;
-
-                  const pt = worldToScreen(pin.x, pin.z, pin.y + 0.18);
-                  spawnBurst(pt.x, pt.y, 10, ["#ffd447", "#fff", "#ff4fa3", "#2cf3ff"], ["⭐", "💢", "🐾"]);
-                  if (pin.id === 0) {
-                    hitstopTimer = 0.028;
-                    shakeMag = Math.max(shakeMag, 12);
-                    spawnFloatText(pt.x, pt.y - 24, def.id === "mushroom" ? "头槌!" : "BOOM!", "#ffd447");
-                  } else {
-                    shakeMag = Math.max(shakeMag, 6);
-                  }
-                  const now = performance.now();
-                  if (now - ball.lastPinHitTime > 40) {
-                    audio.playPinHit(Math.min(1, Math.abs(j) * 0.6), Math.random() < 0.55);
-                    ball.lastPinHitTime = now;
-                  }
-                  updatePinCounter();
-                }
-              }
-            }
-          }
+        // Collide main ball (skip mid-air mushroom leap)
+        if (!(activeUlt && activeUlt.id === "mushroom" && ball.y > 0.25)) {
+          const dmg = activeUlt && activeUlt.id === "chonky" ? 2 : def.id === "chonky" ? 2 : 1;
+          collideBallObj(ball, def.radius, def.mass, dmg, false);
         }
 
-        // Ball exited back pit or slowed down on lane
         if (ball.z > DECK_Z + 0.25 || (ball.vz < 0.06 && ball.z > 0.12)) {
           ball.active = false;
           audio.stopRoll();
@@ -999,6 +1596,32 @@
             settleTimer = 0;
           }
         }
+      }
+
+      // Update Banana tidal wave
+      if (waveEffect) {
+        waveEffect.z += waveEffect.speed * dt;
+        pins.forEach((p) => {
+          if (!p.knocked && !waveEffect.hitIds.has(p.id) && Math.abs(p.z - waveEffect.z) < 0.08) {
+            waveEffect.hitIds.add(p.id);
+            damagePin(p, 1, (Math.random() - 0.5) * 0.5, 1.35, 1.9, "冲飞!");
+          }
+        });
+        if (waveEffect.z > DECK_Z + 0.2) waveEffect = null;
+      }
+
+      // Update Chonky split clones
+      for (const cb of extraBalls) {
+        if (!cb.active) continue;
+        cb.x += cb.vx * dt;
+        cb.z += cb.vz * dt;
+        cb.rot += cb.vz * 14 * dt;
+        if (Math.abs(cb.x) > 0.54) {
+          cb.vx = -cb.vx * 0.7;
+          cb.x = Math.sign(cb.x) * 0.53;
+        }
+        collideBallObj(cb, cb.radius, def.mass * 0.85, 2, true);
+        if (cb.z > DECK_Z + 0.25) cb.active = false;
       }
 
       // Pin physics & fear reaction
@@ -1078,15 +1701,9 @@
               const hitSpeed = Math.abs(vn);
               if (hitSpeed > 0.22) {
                 [a, b].forEach((p) => {
-                  if (!p.knocked) {
-                    p.knocked = true;
-                    p.standing = false;
-                    p.vy = Math.max(p.vy, 0.9 + Math.min(1.6, hitSpeed * 0.7));
-                    p.angVel += (Math.random() - 0.5) * 16;
-                    const pt = worldToScreen(p.x, p.z, 0.14);
-                    spawnBurst(pt.x, pt.y, 7, ["#fff", "#ffd447", "#ff82c4"], ["🐾"]);
+                  if (!p.knocked && !p.isBoss) {
+                    damagePin(p, 1, p.vx, p.vz, 0.9 + Math.min(1.6, hitSpeed * 0.7), "");
                     audio.playPinHit(Math.min(0.85, hitSpeed * 0.45), Math.random() < 0.35);
-                    updatePinCounter();
                   }
                 });
               }
@@ -1097,7 +1714,8 @@
 
       if (phase === "settling") {
         settleTimer += dt;
-        if ((!anyMoving && settleTimer > 0.45) || settleTimer > 1.7) {
+        const extrasActive = extraBalls.some((cb) => cb.active) || !!waveEffect;
+        if ((!anyMoving && !extrasActive && settleTimer > 0.45) || settleTimer > 1.85) {
           phase = "between";
           finishRoll();
         }
@@ -1348,6 +1966,9 @@
       if (pz > 0.14 && pz < 0.98) {
         const hookFactor = 0.25 + pz * 0.95;
         pvx += pSpin * hookFactor * stepDt * 0.62;
+        if (currentWind !== 0 && !(ultArmed && def.id === "banana")) {
+          pvx += currentWind * stepDt * 0.52;
+        }
       }
       px += pvx * stepDt;
       pz += pvz * stepDt;
@@ -1355,20 +1976,142 @@
       const sp = worldToScreen(px, pz);
       const alpha = (1 - s / (steps + 3)) * 0.9;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = Math.abs(px) > 0.5 ? "#ff5b6e" : s === steps - 1 ? "#ffd447" : "#2cf3ff";
+      ctx.fillStyle = Math.abs(px) > 0.5 ? "#ff5b6e" : ultArmed ? "#ffd447" : s === steps - 1 ? "#ffd447" : "#2cf3ff";
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, Math.max(2.5, (1 - s / 26) * 7.5), 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, Math.max(2.5, (1 - s / 26) * (ultArmed ? 9.5 : 7.5)), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  function drawWindStreaks() {
+    if (Math.abs(currentWind) < 0.01) return;
+    const dir = Math.sign(currentWind);
+    ctx.save();
+    ctx.strokeStyle = "rgba(44, 243, 255, 0.36)";
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 6; i++) {
+      const z = 0.22 + i * 0.09;
+      const prog = ((elapsed * (0.9 + Math.abs(currentWind) * 1.4) + i * 0.23) % 1);
+      const x = dir > 0 ? -0.52 + prog * 1.04 : 0.52 - prog * 1.04;
+      const p1 = worldToScreen(x, z, 0.08);
+      const p2 = worldToScreen(x + dir * 0.14, z, 0.08);
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      // Tiny arrow head
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - dir * 8, p2.y - 4);
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - dir * 8, p2.y + 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBumper(bmp) {
+    const sp = worldToScreen(bmp.x, bmp.z, 0);
+    const rx = (34 + bmp.bounceAnim * 12) * sp.scale;
+    const h = (44 + bmp.bounceAnim * 10) * sp.scale;
+    ctx.save();
+    // Contact shadow
+    ctx.fillStyle = "rgba(10, 4, 20, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(sp.x, sp.y + 4, rx * 0.9, rx * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Glowing neon cone bumper
+    const g = ctx.createRadialGradient(sp.x - rx * 0.2, sp.y - h * 0.6, 2, sp.x, sp.y - h * 0.3, rx);
+    g.addColorStop(0, "#fff");
+    g.addColorStop(0.35, bmp.bounceAnim > 0.1 ? "#ffd447" : "#ff4fa3");
+    g.addColorStop(1, "#3b0a4f");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y - h * 0.38, rx * 0.68, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#2cf3ff";
+    ctx.lineWidth = 3 * sp.scale;
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = `900 ${Math.round(14 * sp.scale)}px system-ui`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⛔", sp.x, sp.y - h * 0.38);
+    ctx.restore();
+  }
+
+  function drawShockwaves() {
+    shockwaves.forEach((sw) => {
+      const sp = worldToScreen(sw.x, sw.z, 0.02);
+      const alpha = Math.max(0, sw.life / sw.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 6 * alpha + 2;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, sw.r * sp.halfW * 1.4, sw.r * sp.halfW * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawWaveEffect() {
+    if (!waveEffect) return;
+    const pL = worldToScreen(-0.56, waveEffect.z, 0);
+    const pR = worldToScreen(0.56, waveEffect.z, 0);
+    const h = 48 * pL.scale;
+    ctx.save();
+    const g = ctx.createLinearGradient(0, pL.y - h, 0, pL.y + 18);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    g.addColorStop(0.35, "rgba(44, 243, 255, 0.78)");
+    g.addColorStop(1, "rgba(0, 120, 255, 0.2)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(pL.x, pL.y + 18);
+    const segs = 12;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const wx = pL.x + (pR.x - pL.x) * t;
+      const wy = pL.y - h + Math.sin(elapsed * 18 + i * 0.9) * 10 * pL.scale;
+      ctx.lineTo(wx, wy);
+    }
+    ctx.lineTo(pR.x, pR.y + 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawExtraBalls() {
+    const def = BALL_DEFS[selectedBallIdx];
+    extraBalls.forEach((cb) => {
+      if (!cb.active || cb.z > DECK_Z + 0.24) return;
+      const sp = worldToScreen(cb.x, cb.z, 0);
+      const r = 34 * sp.scale;
+      ctx.save();
+      ctx.translate(sp.x, sp.y - r * 0.8);
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.rotate(cb.rot);
+      const img = images[def.img];
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, -r, -r, r * 2, r * 2);
+      }
+      ctx.restore();
+    });
   }
 
   function drawPin(pin) {
     if (pin.opacity <= 0.02) return;
     const sp = worldToScreen(pin.x, pin.z, pin.y);
     const ground = worldToScreen(pin.x, pin.z, 0);
-    const h = 132 * sp.scale;
-    const w = 96 * sp.scale;
+    const bossMul = pin.isBoss ? 1.72 : 1.0;
+    const h = 132 * sp.scale * bossMul;
+    const w = 96 * sp.scale * bossMul;
 
     ctx.save();
     ctx.globalAlpha = pin.opacity;
@@ -1376,8 +2119,17 @@
     // Ground contact shadow
     ctx.fillStyle = "rgba(18, 8, 4, 0.42)";
     ctx.beginPath();
-    ctx.ellipse(ground.x, ground.y + 2, 24 * ground.scale * Math.max(0.45, 1 - pin.y * 0.45), 7 * ground.scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(ground.x, ground.y + 2, 24 * bossMul * ground.scale * Math.max(0.45, 1 - pin.y * 0.45), 7 * bossMul * ground.scale, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Armor golden halo ring at base
+    if (!pin.knocked && pin.hp >= 2 && !pin.isBoss) {
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(ground.x, ground.y + 1, 28 * ground.scale, 9 * ground.scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Fear shake
     const fearShake = pin.knocked ? 0 : pin.fear * Math.sin(elapsed * 42 + pin.id * 3.1) * 3.2;
@@ -1397,22 +2149,50 @@
     if (img && img.complete && img.naturalWidth > 0) {
       ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
     } else {
-      // Fallback mushroom pin shape
       ctx.fillStyle = "#f8efe4";
       ctx.beginPath();
       ctx.ellipse(0, h * 0.12, w * 0.36, h * 0.34, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#ea9c58";
+    }
+
+    if (pin.hitFlash > 0) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${pin.hitFlash * 2.5})`;
       ctx.beginPath();
-      ctx.arc(0, -h * 0.22, w * 0.26, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, w * 0.45, h * 0.48, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#111";
-      ctx.fillText("•ω•", -10, -h * 0.2);
+    }
+
+    // Crown or armor helmet badge
+    if (!pin.knocked && pin.isBoss) {
+      ctx.font = `${Math.round(34 * sp.scale)}px serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("👑", 0, -h * 0.48);
+    } else if (!pin.knocked && pin.hp >= 2) {
+      ctx.font = `${Math.round(20 * sp.scale)}px serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("🛡️", w * 0.3, -h * 0.28);
     }
     ctx.restore();
 
-    // Funny comic speech bubble above pin
-    if (!pin.knocked && pin.bubble && pin.bubbleTimer > 0 && sp.scale > 0.42) {
+    // Boss HP bar
+    if (!pin.knocked && pin.isBoss) {
+      const bw = 96 * sp.scale;
+      const bh = 10 * sp.scale;
+      const bx = sp.x - bw * 0.5;
+      const by = sp.y - h - 20 * sp.scale;
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 8, 28, 0.85)";
+      roundRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ff4fa3";
+      roundRect(ctx, bx, by, bw * Math.max(0, pin.hp / pin.maxHp), bh, 4);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = `900 ${Math.max(10, Math.round(11 * sp.scale))}px system-ui`;
+      ctx.textAlign = "center";
+      ctx.fillText(`BOSS ${pin.hp}/${pin.maxHp}`, sp.x, by - 5);
+      ctx.restore();
+    } else if (!pin.knocked && pin.bubble && pin.bubbleTimer > 0 && sp.scale > 0.42) {
       ctx.save();
       const bx = sp.x;
       const by = sp.y - h - 10 * sp.scale;
@@ -1466,12 +2246,22 @@
     ctx.save();
     ctx.translate(sp.x, sp.y - radius * 0.82);
 
-    // OIIA aura ring when rolling fast
-    if (def.spinMode === "spin" && ball.active) {
-      ctx.strokeStyle = "rgba(44, 243, 255, 0.75)";
-      ctx.lineWidth = 3;
+    // Armed / Ultimate active neon aura ring
+    if (ultArmed || activeUlt) {
+      ctx.strokeStyle = activeUlt && activeUlt.id === "oiia" ? "#2cf3ff" : "#ffd447";
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.ellipse(0, 0, radius * 1.18, radius * 0.55, Math.sin(elapsed * 20) * 0.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius * (1.28 + Math.sin(elapsed * 16) * 0.1), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // OIIA aura / tornado vortex when rolling
+    if (def.spinMode === "spin" && ball.active) {
+      const isTornado = activeUlt && activeUlt.id === "oiia";
+      ctx.strokeStyle = isTornado ? "rgba(44, 243, 255, 0.92)" : "rgba(44, 243, 255, 0.75)";
+      ctx.lineWidth = isTornado ? 5 : 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * (isTornado ? 2.4 : 1.18), radius * (isTornado ? 0.9 : 0.55), Math.sin(elapsed * 20) * 0.2, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -1553,18 +2343,24 @@
     }
 
     drawBackgroundAndLane();
+    drawWindStreaks();
+    drawShockwaves();
     drawAimPreview();
 
-    // Depth-sort pins + ball by z (farthest drawn first)
+    // Depth-sort pins + bumpers + ball by z (farthest drawn first)
     const renderList = pins.map((p) => ({ type: "pin", z: p.z, p }));
+    bumpers.forEach((b) => renderList.push({ type: "bumper", z: b.z, b }));
     renderList.push({ type: "ball", z: ball.z });
     renderList.sort((a, b) => b.z - a.z);
 
     renderList.forEach((item) => {
       if (item.type === "pin") drawPin(item.p);
+      else if (item.type === "bumper") drawBumper(item.b);
       else drawBall();
     });
 
+    drawExtraBalls();
+    drawWaveEffect();
     drawParticlesAndTexts();
     ctx.restore();
   }
@@ -1692,10 +2488,12 @@
     if (["1", "2", "3", "4"].includes(ev.key) && phase === "aim") {
       selectBall(Number(ev.key) - 1);
     }
+    if ((ev.key.toLowerCase() === "q" || ev.key.toLowerCase() === "e") && phase === "aim") {
+      toggleArmUltimate();
+    }
     if (ev.key.toLowerCase() === "r") startNewGame(mode);
     if (ev.key.toLowerCase() === "m") toggleMute();
     if (ev.code === "Space" && phase === "aim") {
-      // Quick power throw shortcut for testing / keyboard play
       ev.preventDefault();
       launchBall(0, 1.12, 0);
     }
@@ -1711,13 +2509,24 @@
     btnMute.textContent = audio.muted ? "🔇" : "🔊";
   }
 
+  ultBtnEl.addEventListener("click", toggleArmUltimate);
   btnMute.addEventListener("click", toggleMute);
   btnRestart.addEventListener("click", () => startNewGame(mode));
-  btnPlayAgain.addEventListener("click", () => startNewGame(mode));
+  btnModalSecondary.addEventListener("click", () => startStage(currentStageIdx));
+  btnPlayAgain.addEventListener("click", () => {
+    if (mode === "stage") {
+      const won = countStandingPins() === 0;
+      if (won && currentStageIdx < STAGES.length - 1) startStage(currentStageIdx + 1);
+      else startStage(currentStageIdx);
+    } else {
+      startNewGame(mode);
+    }
+  });
+  btnModeStage.addEventListener("click", () => startStage(currentStageIdx));
   btnMode1p.addEventListener("click", () => startNewGame(1));
   btnMode2p.addEventListener("click", () => startNewGame(2));
 
   // ==================== BOOT ====================
-  startNewGame(1);
+  startStage(0);
   requestAnimationFrame(tick);
 })();

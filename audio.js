@@ -243,6 +243,49 @@ class MemeAudio {
   playUiTick() {
     this.playTone(720, 0.05, "sine", 0.05, 880);
   }
+
+  playBumperBoing() {
+    this.playTone(220, 0.14, "triangle", 0.13, 520);
+    setTimeout(() => this.playTone(460, 0.09, "sine", 0.08, 280), 45);
+  }
+
+  playArmorClink() {
+    this.playTone(980, 0.11, "square", 0.075, 620);
+    this.playTone(1540, 0.08, "triangle", 0.06, 880);
+  }
+
+  playUltimateActivate() {
+    if (this.muted) return;
+    [392, 523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+      setTimeout(() => this.playTone(n, 0.2, "sawtooth", 0.065), i * 48);
+    });
+  }
+
+  playUltimateBoom(kind) {
+    if (this.muted) return;
+    if (kind === "tornado") {
+      [440, 554, 659, 880, 659, 987, 1174].forEach((n, i) => {
+        setTimeout(() => this.playTone(n, 0.08, "triangle", 0.09), i * 42);
+      });
+    } else if (kind === "split") {
+      this.playTone(320, 0.12, "sawtooth", 0.12, 860);
+      setTimeout(() => this.playTone(540, 0.16, "square", 0.08, 220), 60);
+    } else if (kind === "wave") {
+      this.playTone(240, 0.42, "sine", 0.14, 90);
+      setTimeout(() => this.playMeow(720, 380, 0.3, 0.08), 80);
+    } else {
+      // meteor slam
+      this.playTone(180, 0.45, "sawtooth", 0.18, 42);
+      this.playPinHit(1.0, true);
+    }
+  }
+
+  playStageClear() {
+    if (this.muted) return;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+      setTimeout(() => this.playTone(n, 0.25, "triangle", 0.13), i * 85);
+    });
+  }
 }
 
 window.MemeAudio = MemeAudio;
