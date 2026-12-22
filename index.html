@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>杏鲍菇猫保龄球 · Cat Meme Bowling</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-hud">
+      <div class="brand">
+        <span class="brand-badge">STRIKE!</span>
+        <div class="brand-text">
+          <h1>杏鲍菇猫保龄球</h1>
+          <p class="subtitle">猫 Meme 球瓶 × 抽象全倒大挑战</p>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="mode-toggle" role="group" aria-label="游戏模式">
+          <button id="btn-mode-1p" class="chip active" type="button">单人 10 局</button>
+          <button id="btn-mode-2p" class="chip" type="button">双人对战</button>
+        </div>
+        <button id="btn-mute" class="icon-btn" type="button" title="音效开关 (M)">🔊</button>
+        <button id="btn-restart" class="icon-btn" type="button" title="重新开局 (R)">↻</button>
+      </div>
+    </header>
+
+    <!-- 10-Frame Classic Bowling Scoreboard -->
+    <section class="scoreboard-wrap" aria-label="保龄球记分板">
+      <div id="scoreboard" class="scoreboard"></div>
+    </section>
+
+    <!-- Main Stage -->
+    <main class="stage-wrap">
+      <!-- Retro CRT Bowling Alley Meme Screen -->
+      <div id="crt-screen" class="crt-screen state-idle">
+        <div class="crt-inner">
+          <div class="crt-scanlines"></div>
+          <div class="crt-left">
+            <span id="crt-tag" class="crt-tag">LANE 01 · READY</span>
+            <div id="crt-headline" class="crt-headline">我家也有 👍</div>
+            <div id="crt-sub" class="crt-sub">拖住猫球向后拉蓄力，或按住瞄准后向上甩出！</div>
+          </div>
+          <div class="crt-right">
+            <img id="crt-mascot" src="assets/pin_ginger.png" alt="猫 meme 大屏" />
+          </div>
+        </div>
+        <div id="crt-danmaku" class="crt-danmaku" aria-hidden="true"></div>
+      </div>
+
+      <!-- Canvas Viewport -->
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="game-canvas" width="960" height="620"></canvas>
+
+        <!-- Minimal Floating Hint Overlay on Canvas -->
+        <div id="lane-hint" class="lane-hint">
+          <span>← / → 调站位</span>
+          <span class="dot">•</span>
+          <span>拖住球向后拉并松手发射</span>
+          <span class="dot">•</span>
+          <span>左右偏拉打出弧线</span>
+        </div>
+
+        <!-- Big Dramatic Strike / Spare / Gutter Flash Overlay -->
+        <div id="drama-banner" class="drama-banner hidden" aria-live="polite">
+          <div class="drama-burst"></div>
+          <div class="drama-content">
+            <div id="drama-label" class="drama-label">STRIKE!</div>
+            <div id="drama-sub" class="drama-sub">我家也有！十只杏鲍菇全员起飞！</div>
+            <img id="drama-img" class="drama-img" src="assets/pin_ginger.png" alt="" />
+          </div>
+        </div>
+
+        <!-- Power / Curve Mini Gauge (shown while dragging) -->
+        <div id="throw-hud" class="throw-hud hidden">
+          <div class="gauge">
+            <span>力度</span>
+            <div class="gauge-bar"><div id="power-fill" class="gauge-fill"></div></div>
+            <strong id="power-val">0%</strong>
+          </div>
+          <div class="gauge">
+            <span>旋球</span>
+            <div class="gauge-bar center-bar"><div id="spin-fill" class="spin-fill"></div></div>
+            <strong id="spin-val">0</strong>
+          </div>
+        </div>
+
+        <!-- End-of-Game Summary Modal -->
+        <div id="gameover-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+          <div class="modal-card">
+            <div class="modal-badge">GAME OVER · 10 局结算</div>
+            <h2 id="gameover-title">哈基米保龄球王！</h2>
+            <p id="gameover-summary" class="modal-summary">本场总分 0 分</p>
+            <div id="gameover-stats" class="modal-stats"></div>
+            <div class="modal-actions">
+              <button id="btn-play-again" class="primary-btn" type="button">再来一局！</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Ball Selector Dock -->
+    <footer class="ball-dock" aria-label="选择猫 meme 保龄球">
+      <div class="dock-header">
+        <span>选择猫 Meme 保龄球（快捷键 1-4）</span>
+        <span id="pin-count-pill" class="pin-count-pill">场上球瓶：10 / 10</span>
+      </div>
+      <div id="ball-list" class="ball-list"></div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

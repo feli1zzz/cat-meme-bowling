@@ -1,0 +1,248 @@
+// Procedural Web Audio SFX engine — zero external assets needed
+class MemeAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.rollOsc = null;
+    this.rollGain = null;
+    this.rollFilter = null;
+    this.oiiaTimer = 0;
+    this.oiiaStep = 0;
+  }
+
+  ensure() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  setMuted(m) {
+    this.muted = m;
+    if (m) this.stopRoll();
+  }
+
+  startRoll(ballId) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    this.stopRoll();
+
+    // Wooden lane low rumble (filtered noise)
+    const bufferSize = ctx.sampleRate * 1.5;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.5;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = ballId === "chonky" ? 110 : 160;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.01;
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+
+    this.rollOsc = noise;
+    this.rollFilter = filter;
+    this.rollGain = gain;
+    this.oiiaTimer = 0;
+    this.oiiaStep = 0;
+  }
+
+  updateRoll(speedRatio, ballId, dt) {
+    if (this.muted || !this.ctx || !this.rollGain) return;
+    const vol = Math.min(0.18, Math.max(0.0, speedRatio * 0.16));
+    this.rollGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.04);
+    if (this.rollFilter) {
+      const baseFreq = ballId === "chonky" ? 85 : 135;
+      this.rollFilter.frequency.setTargetAtTime(baseFreq + speedRatio * 140, this.ctx.currentTime, 0.05);
+    }
+
+    // Play iconic playful rhythmic blips for OIIA spinning cat
+    if (ballId === "oiia" && speedRatio > 0.18) {
+      this.oiiaTimer += dt;
+      const interval = Math.max(0.065, 0.13 - speedRatio * 0.05);
+      if (this.oiiaTimer >= interval) {
+        this.oiiaTimer = 0;
+        const notes = [330, 392, 392, 440, 330, 523, 392, 440];
+        this.playTone(notes[this.oiiaStep % notes.length], 0.055, "triangle", 0.045 * speedRatio);
+        this.oiiaStep++;
+      }
+    } else if (ballId === "banana" && speedRatio > 0.2) {
+      this.oiiaTimer += dt;
+      if (this.oiiaTimer >= 0.17) {
+        this.oiiaTimer = 0;
+        this.playMeow(620 + Math.random() * 140, 420, 0.12, 0.035);
+      }
+    }
+  }
+
+  stopRoll() {
+    if (this.rollOsc) {
+      try {
+        this.rollOsc.stop();
+        this.rollOsc.disconnect();
+      } catch {}
+      this.rollOsc = null;
+    }
+    this.rollGain = null;
+    this.rollFilter = null;
+  }
+
+  playTone(freq, dur = 0.12, type = "sine", vol = 0.1, endFreq = null) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  playRelease(power) {
+    this.playTone(180 + power * 180, 0.14, "sine", 0.09, 360 + power * 240);
+  }
+
+  playPinHit(intensity = 0.7, withMeow = false) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = Math.min(0.28, 0.07 + intensity * 0.18);
+
+    // Crisp wooden clack
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    const f = 520 + Math.random() * 480;
+    osc.frequency.setValueAtTime(f, now);
+    osc.frequency.exponentialRampToValueAtTime(140 + Math.random() * 90, now + 0.09);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    // Impact crunch burst
+    const len = Math.floor(ctx.sampleRate * 0.06);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const ng = ctx.createGain();
+    ng.gain.value = vol * 0.55;
+    src.connect(ng);
+    ng.connect(ctx.destination);
+    src.start(now);
+
+    if (withMeow) {
+      const start = 580 + Math.random() * 240;
+      const peak = start + 140 + Math.random() * 140;
+      this.playMeow(start, peak - 280, 0.16, Math.min(0.09, vol * 0.5));
+    }
+  }
+
+  playMeow(startFreq = 640, endFreq = 420, dur = 0.2, vol = 0.08) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(startFreq * 1.24, now + dur * 0.3);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(120, endFreq), now + dur);
+
+    filter.type = "bandpass";
+    filter.Q.value = 4.2;
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(1600, now + dur * 0.35);
+    filter.frequency.exponentialRampToValueAtTime(650, now + dur);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  playStrike(turkey = false) {
+    if (this.muted) return;
+    const notes = turkey
+      ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+      : [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => {
+      setTimeout(() => {
+        this.playTone(n, 0.28, "triangle", 0.14);
+        this.playTone(n * 0.5, 0.32, "sine", 0.08);
+      }, i * 75);
+    });
+    setTimeout(() => this.playMeow(780, 980, 0.26, 0.09), 260);
+  }
+
+  playSpare() {
+    if (this.muted) return;
+    const notes = [440, 554.37, 659.25, 880];
+    notes.forEach((n, i) => {
+      setTimeout(() => this.playTone(n, 0.2, "triangle", 0.11), i * 65);
+    });
+  }
+
+  playGutter() {
+    if (this.muted) return;
+    // Sad trombone slide
+    const seq = [
+      [311.13, 0, 0.22],
+      [293.66, 0.24, 0.22],
+      [277.18, 0.48, 0.22],
+      [261.63, 0.72, 0.48, 220],
+    ];
+    seq.forEach(([f, delay, dur, endF]) => {
+      setTimeout(() => this.playTone(f, dur, "sawtooth", 0.055, endF ?? null), delay * 1000);
+    });
+    setTimeout(() => this.playMeow(420, 210, 0.36, 0.06), 680);
+  }
+
+  playUiTick() {
+    this.playTone(720, 0.05, "sine", 0.05, 880);
+  }
+}
+
+window.MemeAudio = MemeAudio;
