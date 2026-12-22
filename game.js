@@ -443,7 +443,6 @@
   const btnModeStage = document.getElementById("btn-mode-stage");
   const btnMode1p = document.getElementById("btn-mode-1p");
   const btnMode2p = document.getElementById("btn-mode-2p");
-  const btnVoice = document.getElementById("btn-voice");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
   const btnPlayAgain = document.getElementById("btn-play-again");
@@ -839,7 +838,6 @@
     if (ultArmed) {
       audio.playUltimateActivate();
       audio.playPurr();
-      audio.speak(def.ultShort, { pitch: 1.32, rate: 1.24, force: true });
       shakeMag = Math.max(shakeMag, 6);
       setCrtState("strike", `必杀技已装填：${def.ultName}`, `${def.ultDesc} 立刻投球释放！`, def.img, "ULTIMATE ARMED!");
     } else {
@@ -888,9 +886,6 @@
       audio.playArmorClink();
       if (pin.isBoss) {
         audio.playMeowVariant("angry");
-        audio.speak("哈——！", { pitch: 0.9, rate: 1.1 });
-      } else {
-        audio.speak("铁头功挡住啦", { pitch: 1.28, rate: 1.22 });
       }
       addUltEnergy(12);
       shakeMag = Math.max(shakeMag, pin.isBoss ? 9 : 6);
@@ -1270,11 +1265,6 @@
       speedLineTimer = 0.65;
       setCrtState("strike", `必杀技释放：${def.ultName}`, def.ultDesc, def.img, "ULTIMATE!");
     } else {
-      const voiceLine =
-        def.id === "oiia" ? "哦咿咿啊" :
-        def.id === "chonky" ? "墨镜一戴谁都不爱" :
-        def.id === "banana" ? "呜呜呜滚过来啦" : "我家也有，开撞";
-      audio.speak(voiceLine, { pitch: def.id === "chonky" ? 0.95 : 1.28, rate: 1.2 });
       setCrtState("idle", def.id === "oiia" ? "O-I-I-A 发射！" : "冲鸭哈基米！！", def.quote, def.img, "ROLLING...");
     }
   }
@@ -1300,7 +1290,6 @@
         } catch {}
         audio.playStageClear();
         audio.playPurr();
-        audio.speak(currentStageIdx === STAGES.length - 1 ? "通关啦！我是哈基米之王！" : "我家也有！通关啦！", { pitch: 1.26, rate: 1.18, force: true });
         laneFlashColor = "#7bff6b";
         laneFlashTimer = 0.7;
         shakeMag = 14;
@@ -1315,7 +1304,6 @@
       if (stageShotsLeft <= 0) {
         audio.playGutter();
         audio.playMeowVariant("angry");
-        audio.speak("菜就多练，再来一次", { pitch: 1.05, rate: 1.12, force: true });
         setCrtState("gutter", `挑战失败 · 还剩 ${standingLeft} 只`, "试试拉弧线避开档板，或攒满 Q 必杀技一发清屏！", "assets/pin_sideeye.png", `STAGE ${st.id} FAILED`);
         setTimeout(() => showStageResult(false, 0), 1150);
         return;
@@ -1371,7 +1359,6 @@
       const label = p.streak >= 4 ? "FOUR-BAGGER!" : p.streak === 3 ? "TURKEY! 三连全中" : p.streak === 2 ? "DOUBLE! 双全中" : "STRIKE!";
       const line = STRIKE_LINES[Math.floor(Math.random() * STRIKE_LINES.length)];
       audio.playStrike(p.streak >= 3);
-      audio.speak("全倒！我家也有！", { pitch: 1.32, rate: 1.2, force: true });
       laneFlashColor = "#ffd447";
       laneFlashTimer = 0.65;
       shakeMag = 16;
@@ -1400,7 +1387,6 @@
       addUltEnergy(12);
       const line = GUTTER_LINES[Math.floor(Math.random() * GUTTER_LINES.length)];
       audio.playGutter();
-      audio.speak("洗沟啦", { pitch: 0.92, rate: 1.0, force: true });
       setCrtState("gutter", "GUTTER! 洗沟啦", line, "assets/pin_sideeye.png", `FRAME ${turn.frameNum} · OOPS`);
       showDrama("gutter", "GUTTER!", line, "assets/pin_sideeye.png");
       delayMs = 1650;
@@ -1643,7 +1629,6 @@
             bmp.bounceAnim = 1.0;
             if (bmp.kind === "cucumber") {
               audio.playMeowVariant("scared");
-              audio.speak("黄瓜！吓死本喵了！", { pitch: 1.4, rate: 1.25 });
               // Scare nearby standing cats into a hilarious vertical hop!
               pins.forEach((p) => {
                 if (!p.knocked) {
@@ -1671,7 +1656,6 @@
           if (Math.hypot(dx, dz) < radius + box.r) {
             box.open = true;
             audio.playBoxPop();
-            audio.speak("拆箱大吉", { pitch: 1.26, rate: 1.22 });
             addUltEnergy(12);
             shakeMag = Math.max(shakeMag, 8);
             const pt = worldToScreen(box.x, box.z, 0.12);
@@ -1691,7 +1675,6 @@
             laneFlashColor = "#7bff6b";
             laneFlashTimer = 0.4;
             audio.playCatnipZoom();
-            audio.speak("凌晨三点跑酷时间", { pitch: 1.35, rate: 1.25 });
             addUltEnergy(10);
             const pt = worldToScreen(pad.x, pad.z, 0.08);
             spawnBurst(pt.x, pt.y, 16, ["#7bff6b", "#2cf3ff", "#ffd447"], ["🌿", "⚡"]);
@@ -2981,15 +2964,6 @@
     if (ev.key === "ArrowRight" || ev.key.toLowerCase() === "d") keys.right = false;
   });
 
-  function toggleVoice() {
-    audio.setVoiceEnabled(!audio.voiceEnabled);
-    if (btnVoice) {
-      btnVoice.classList.toggle("off", !audio.voiceEnabled);
-      btnVoice.title = audio.voiceEnabled ? "猫猫语音：开" : "猫猫语音：关";
-    }
-    if (audio.voiceEnabled) audio.speak("喵呜", { pitch: 1.35, rate: 1.2, force: true });
-  }
-
   function toggleMute() {
     audio.setMuted(!audio.muted);
     btnMute.textContent = audio.muted ? "🔇" : "🔊";
@@ -2997,7 +2971,6 @@
   }
 
   ultBtnEl.addEventListener("click", toggleArmUltimate);
-  if (btnVoice) btnVoice.addEventListener("click", toggleVoice);
   btnMute.addEventListener("click", toggleMute);
   btnRestart.addEventListener("click", () => startNewGame(mode));
   btnModalSecondary.addEventListener("click", () => startStage(currentStageIdx));

@@ -3,13 +3,11 @@ class MemeAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
-    this.voiceEnabled = true;
     this.rollOsc = null;
     this.rollGain = null;
     this.rollFilter = null;
     this.oiiaTimer = 0;
     this.oiiaStep = 0;
-    this.lastSpeakTime = 0;
   }
 
   ensure() {
@@ -26,38 +24,7 @@ class MemeAudio {
 
   setMuted(m) {
     this.muted = m;
-    if (m) {
-      this.stopRoll();
-      if (window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch {}
-      }
-    }
-  }
-
-  setVoiceEnabled(enabled) {
-    this.voiceEnabled = enabled;
-    if (!enabled && window.speechSynthesis) {
-      try { window.speechSynthesis.cancel(); } catch {}
-    }
-  }
-
-  speak(text, { pitch = 1.24, rate = 1.18, force = false } = {}) {
-    if (this.muted || !this.voiceEnabled || !text || !window.speechSynthesis) return;
-    const now = Date.now();
-    if (!force && now - this.lastSpeakTime < 680) return;
-    this.lastSpeakTime = now;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-CN";
-      u.pitch = pitch;
-      u.rate = rate;
-      u.volume = 0.88;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const zh = voices.find((v) => /zh|cmn|chinese/i.test(v.lang));
-      if (zh) u.voice = zh;
-      window.speechSynthesis.speak(u);
-    } catch {}
+    if (m) this.stopRoll();
   }
 
   playMeowVariant(mood = "normal") {
